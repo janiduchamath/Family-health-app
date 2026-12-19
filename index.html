@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Family Health</title>
+<style>
+:root{
+  --bg:#f1f6f4; --surface:#ffffff; --surface-2:#f8fbfa; --ink:#132a27; --muted:#647c77; --line:#e3ece9; --line-2:#eef4f2;
+  --brand:#0f766e; --brand-2:#0d9488; --brand-soft:#e3f4f1;
+  --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#92400e; --warn-bg:#fef3c7; --good:#065f46; --good-bg:#d1fae5;
+  --shadow: 0 1px 2px rgba(15,42,39,.04), 0 10px 26px -16px rgba(15,42,39,.22);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font-size:26px}
+h2{font-size:18px}
+h3{font-size:16px}
+p{margin:0}
+small,.small{font-size:12.5px}
+.muted{color:var(--muted)}
+code{background:#eef4f2;border-radius:5px;padding:1px 5px;font-size:12.5px}
+.ic{width:17px;height:17px;flex:0 0 auto}
+[data-ic]{display:inline-flex;align-items:center;justify-content:center}
+.btn [data-ic] .ic{width:16px;height:16px}
+.tag .ic{width:13px;height:13px}
+.tag{gap:5px}
+.app{display:flex;min-height:100vh}
+
+/* ---------- sidebar ---------- */
+.sidebar{width:236px;flex:0 0 236px;background:linear-gradient(180deg,#0c3a34 0%,#082824 100%);color:#d7ebe6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 14px 16px;z-index:40}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
+.brand-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2dd4bf,#0d9488);display:grid;place-items:center;color:#04201d;flex:0 0 38px;box-shadow:0 6px 16px -6px rgba(45,212,191,.6)}
+.brand-logo svg{width:22px;height:22px}
+.brand-name{font-weight:700;font-size:16px;color:#fff;line-height:1.15}
+.brand-sub{font-size:10.5px;color:#8fb8b1;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#bfdcd6;font-weight:500;font-size:14px;transition:background .15s,color .15s}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:rgba(45,212,191,.16);color:#fff;box-shadow:inset 3px 0 0 #2dd4bf}
+.nav svg{width:18px;height:18px;flex:0 0 18px;opacity:.9}
+.side-foot{margin-top:auto;font-size:11.5px;color:#7ea7a0;padding:12px 8px 2px;border-top:1px solid rgba(255,255,255,.08);line-height:1.5}
+
+/* ---------- main / topbar ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;background:rgba(241,246,244,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(227,236,233,.9)}
+.top-title{font-weight:600;font-size:13.5px;color:var(--muted);letter-spacing:.01em}
+.top-actions{display:flex;gap:8px}
+.view{padding:22px 28px 56px;max-width:1280px;width:100%;margin:0 auto}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:600;font-size:13.5px;line-height:1.2;transition:background .15s,border-color .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{border-color:#c7d9d4;background:#fbfdfc}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px -8px rgba(15,118,110,.65)}
+.btn.primary:hover{background:#0c655e;border-color:#0c655e}
+.btn.ghost{background:transparent}
+.btn.ghost:hover{background:#eef5f3}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn.danger{color:var(--bad);border-color:#fecaca;background:#fff}
+.btn.danger:hover{background:#fef2f2}
+.danger-text{color:var(--bad)!important}
+.btn.icon{padding:7px 9px}
+.icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted)}
+.icon-btn:hover{background:#eef5f3;color:var(--ink)}
+.icon-btn.danger:hover{background:#fee2e2;color:var(--bad)}
+.icon-btn .ic{width:15px;height:15px}
+.input,.select,textarea,select,input[type=date],input[type=number],input[type=text],input[type=file]{font:inherit;color:var(--ink);background:#fff;border:1px solid #cfdedb;border-radius:9px;padding:8px 10px;width:100%;min-height:36px;outline:none;transition:border-color .15s,box-shadow .15s}
+.input:focus,.select:focus,textarea:focus,input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(13,148,136,.14)}
+.select{padding-right:26px;cursor:pointer;width:auto}
+textarea{resize:vertical;min-height:60px}
+input[type=color]{padding:2px;width:100%;height:38px;cursor:pointer}
+input:disabled{background:#f1f5f4;color:var(--muted)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
+
+/* ---------- layout helpers ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.card-head p{margin-top:3px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.page-head .sub{color:var(--muted);margin-top:5px;font-size:13.5px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}
+.link-more{font-weight:600;font-size:13px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.empty-inline{padding:14px;border:1px dashed #cfdedb;border-radius:12px;color:var(--muted);text-align:center;background:var(--surface-2);font-size:13.5px}
+.empty-box{padding:30px 18px;border:1px dashed #cfdedb;border-radius:14px;text-align:center;background:var(--surface-2);color:var(--muted)}
+.empty-box .eb-title{font-weight:700;color:var(--ink);font-size:15px;margin-bottom:4px}
+.empty-box .btn{margin-top:12px}
+
+/* ---------- pills / tags / avatars ---------- */
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap;line-height:1.5}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:#eef2f1;color:var(--muted)}
+.flag-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#94a3b8}
+.flag-dot.good{background:#10b981}.flag-dot.warn{background:#f59e0b}.flag-dot.bad{background:#ef4444}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;flex:0 0 8px;vertical-align:1px}
+.avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;flex:0 0 40px}
+.avatar.xl{width:66px;height:66px;border-radius:19px;font-size:23px;flex-basis:66px}
+.avatar.sm{width:22px;height:22px;border-radius:7px;font-size:9.5px;flex-basis:22px}
+.mini-member{display:inline-flex;align-items:center;white-space:nowrap;font-weight:600;font-size:12.5px}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:8px;background:#eef5f3;color:#35534e;font-size:12px;font-weight:600}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.chip span{color:var(--muted);font-weight:500}
+.chip:hover{border-color:#bfd6d1}
+.chip.active{background:#0f3d37;border-color:#0f3d37;color:#fff}
+.chip.active span{color:#a9d3cc}
+.marker-chips{margin-top:-8px}
+.marker-chip b{font-weight:700}
+.marker-chip .unit{font-size:11px}
+.marker-chip .flag-dot{margin:0 0 0 2px}
+
+/* ---------- dashboard ---------- */
+.alerts{margin-bottom:6px}
+.alert-list{display:flex;flex-direction:column;gap:2px}
+.alert-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;color:var(--ink);transition:background .15s;flex-wrap:wrap}
+.alert-row:hover{background:var(--surface-2)}
+.alert-main{flex:1;min-width:170px;font-size:13.5px}
+.alert-val{font-weight:700;margin-left:4px}
+.alert-meta{display:inline-flex;align-items:center;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.member-card{display:flex;flex-direction:column;gap:12px;color:var(--ink);padding:16px 16px 13px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.member-card::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--mc)}
+.member-card:hover{transform:translateY(-2px);border-color:#c9dcd8;box-shadow:0 2px 3px rgba(15,42,39,.04),0 16px 30px -18px rgba(15,42,39,.35)}
+.mc-top{display:flex;align-items:center;gap:11px}
+.mc-id{flex:1;min-width:0}
+.mc-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-rel{color:var(--muted);font-size:12.5px}
+.mc-arrow{color:#9ab3ae;display:inline-flex}
+.mc-arrow .ic{width:18px;height:18px}
+.mc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line-2);padding-top:11px}
+.mc-stats .k{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;margin-bottom:2px;white-space:nowrap}
+.mc-stats .v{font-weight:700;font-size:14px}
+.mc-stats .v small{font-weight:500;color:var(--muted);font-size:11px}
+.mc-stats .sub{display:block;font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.mc-spark{display:inline-flex;align-items:center;gap:4px}
+.mc-reports{font-size:12px;color:var(--muted)}
+.chart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:190px;padding:24px 16px;border:1px dashed #d5e3e0;border-radius:13px;background:var(--surface-2);gap:5px}
+.chart-empty .ce-title{font-weight:700}
+.chart-empty .ce-text{color:var(--muted);font-size:13px;max-width:360px}
+.chart-empty .btn{margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legend-item{display:inline-flex;align-items:center;background:#f3f8f7;border:1px solid transparent;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink)}
+.legend-item:hover{border-color:#cfe0dc}
+.legend-item.off{opacity:.45;text-decoration:line-through}
+.chart-wrap{position:relative}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-svg .tick{font-size:11px;fill:var(--muted);font-family:inherit}
+.chart-svg .grid{stroke:#e9f1ef;stroke-width:1}
+.chart-svg .axis{stroke:#c6d8d4;stroke-width:1}
+.chart-svg .band-label{font-size:10px;fill:#4b6661;font-weight:700;pointer-events:none}
+.chart-tip{position:absolute;z-index:5;background:#0f2a27;color:#f0faf7;border-radius:10px;padding:8px 10px;font-size:12px;pointer-events:none;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);min-width:120px;max-width:240px}
+.chart-tip .tip-date{font-weight:700;color:#a7e8dc;margin-bottom:4px;font-size:11.5px;letter-spacing:.02em}
+.chart-tip .tip-row{display:flex;align-items:center;gap:5px;line-height:1.6;white-space:nowrap}
+.chart-tip .tip-row b{margin-left:auto;padding-left:10px}
+.chart-tip .tip-note{color:#a9c5bf;font-size:11px}
+.bars{display:flex;flex-direction:column;gap:11px;padding:8px 2px 2px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{width:88px;flex:0 0 88px;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:22px;background:#f0f6f5;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;min-width:4px;transition:width .35s ease}
+.bar-val{width:118px;flex:0 0 118px;font-size:12.5px;text-align:right;line-height:1.25}
+.bar-val .unit{color:var(--muted);font-size:11px}
+.bar-sub{color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.report-rows{display:flex;flex-direction:column}
+.report-row{display:flex;align-items:center;gap:11px;padding:10px 4px;border-bottom:1px solid var(--line-2);flex-wrap:wrap}
+.report-row:last-child{border-bottom:0}
+.pdf-badge{display:inline-grid;place-items:center;width:36px;height:40px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:10.5px;letter-spacing:.04em;flex:0 0 36px}
+.pdf-badge.lg{width:42px;height:46px;font-size:11px}
+.rr-main{flex:1;min-width:140px}
+.rr-title{font-weight:600;font-size:14px}
+.rr-sub{color:var(--muted);font-size:11.5px;font-family:Consolas,"Segoe UI",monospace}
+.rr-meta{color:var(--muted);font-size:12.5px}
+
+/* ---------- member detail ---------- */
+.crumbs{margin-bottom:12px;font-size:13px;font-weight:600}
+.hero{margin-bottom:16px;border-top:4px solid var(--mc)}
+.hero-main{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero-id{flex:1;min-width:220px}
+.hero-id h1{font-size:25px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hero-uhid{margin-top:9px;line-height:1.5}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hero-extra{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);font-size:13px}
+.hero-extra b{color:var(--muted);font-weight:600;margin-right:4px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.stat-grid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;min-height:0;padding:14px 16px}
+.stat-k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.stat-v{font-size:22px;font-weight:700;margin:5px 0 2px;line-height:1.15}
+.stat-v small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.stat-s{font-size:12px;color:var(--muted)}
+.vital-strip{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
+.vital-chip{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:6px 11px;min-width:92px}
+.vital-chip span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.vital-chip b{font-size:13.5px}
+.visit-list{display:flex;flex-direction:column;gap:10px}
+.visit{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.visit summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;flex-wrap:wrap}
+.visit summary::-webkit-details-marker{display:none}
+.visit summary:hover{background:#fafcfb}
+.visit-date{font-weight:700;min-width:96px}
+.visit-panels{color:var(--muted);font-size:13px;flex:1;min-width:190px}
+.visit .chev{transition:transform .2s;color:var(--muted);display:inline-flex}
+.visit[open] .chev{transform:rotate(180deg)}
+.visit-body{padding:6px 16px 14px;border-top:1px solid var(--line-2)}
+.visit-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.attachments{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.visit-actions{display:flex;gap:4px}
+.visit-ref{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;margin-right:6px}
+.visit-reason{margin:10px 0 2px;font-size:13px;background:var(--brand-soft);border:1px solid #c7e8e3;border-radius:9px;padding:8px 11px}
+.visit-reason.muted{background:var(--surface-2);border-color:var(--line-2);color:var(--muted)}
+.link-btn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.visit-notes{margin-top:10px;font-size:13px;background:#fffbea;border:1px solid #fde68a;border-radius:9px;padding:8px 11px}
+.table-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line-2);border-radius:11px}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:9px 11px;background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+.data-table td{padding:8px 11px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.data-table tr:last-child td{border-bottom:0}
+.data-table td.num,.data-table th.num{text-align:right;white-space:nowrap}
+.data-table .unit{color:var(--muted);font-size:11.5px;font-weight:500}
+.data-table .abs{color:var(--muted);font-size:11px;font-weight:500;margin-top:1px}
+.data-table tr.flagged.warn td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+.data-table tr.flagged.bad td:first-child{box-shadow:inset 3px 0 0 #ef4444}
+.data-table .row-actions{white-space:nowrap;text-align:right}
+.data-table .notes-cell{max-width:220px;color:var(--muted);font-size:12.5px}
+.lab-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:13px;color:var(--muted)}
+.hi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hi-block{background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;min-width:0}
+.hi-block h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.hi-tags{display:flex;flex-wrap:wrap;gap:6px}
+.health-summary .card-head{margin-bottom:8px}
+.hs-lead{font-size:13.5px;line-height:1.55;color:#27443f;margin-bottom:12px}
+.hs-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hs-tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.hs-k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.hs-v{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-s{font-size:12px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.hs-tile.good{border-color:#a7f3d0;background:#ecfdf5}
+.hs-tile.good .hs-s{color:var(--good)}
+.hs-tile.warn{border-color:#fde68a;background:#fffbeb}
+.hs-tile.warn .hs-s{color:#b45309}
+.hs-tile.bad{border-color:#fecaca;background:#fef2f2}
+.hs-tile.bad .hs-s{color:var(--bad)}
+.hs-note{margin-top:9px}
+.healthy-bar{background:linear-gradient(135deg,#0b4a44 0%,#0f6b62 55%,#0e7a6f 100%);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.hb-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.hb-icon{display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff}
+.hb-icon .ic{width:19px;height:19px}
+.hb-head h3{color:#fff;font-size:16px}
+.hb-head p{color:rgba(255,255,255,.84);font-size:12.5px;margin-top:2px}
+.hb-tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:8px}
+.hb-tip{display:flex;align-items:flex-start;gap:8px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 11px;font-size:12.8px;line-height:1.45;color:#fff}
+.hb-check{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 16px;margin-top:2px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff}
+.hb-check .ic{width:11px;height:11px}
+.hb-habits{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hb-habit{font-size:11.8px;font-weight:600;color:#eafffb;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:4px 9px;border-radius:999px}
+.lab-summary b{color:var(--ink);font-size:15px}
+.mini-table{margin-top:12px}
+.mini-table table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-table td{padding:6px 4px;border-bottom:1px solid var(--line-2)}
+.mini-table td:last-child{text-align:right}
+.section-gap{margin-top:16px}
+
+/* ---------- records / reports / data ---------- */
+.filters{padding:14px 16px;margin-bottom:14px}
+.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-row .select{min-width:170px}
+.filter-row .input{flex:1;min-width:200px}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.filter-note{margin-top:8px}
+.more-wrap{display:flex;justify-content:center;margin-top:14px}
+.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.report-card{display:flex;flex-direction:column;gap:6px;padding:16px}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.rc-title{font-weight:700;font-size:15px}
+.rc-meta{color:var(--muted);font-size:12.5px}
+.rc-sub{font-family:Consolas,"Segoe UI",monospace;font-size:11px;word-break:break-all}
+.rc-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{text-align:right}
+
+/* ---------- modal / form ---------- */
+body.modal-open{overflow:hidden}
+.modal-backdrop{position:fixed;inset:0;background:rgba(6,24,22,.52);backdrop-filter:blur(2px);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow-y:auto}
+.modal{width:100%;max-width:580px;padding:20px 22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);border-radius:18px}
+.modal.modal-lg{max-width:960px;padding:16px 18px}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head h3{font-size:18px}
+.modal-head p{margin-top:3px}
+.form{display:flex;flex-direction:column;gap:12px}
+.form-grid{display:grid;gap:11px}
+.form-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#3d5a55}
+.field span{letter-spacing:.01em}
+.form-section-title{font-weight:700;font-size:13.5px;margin-top:2px}
+.form-note{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:9px;padding:8px 11px;line-height:1.5}
+.modal-actions{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.modal-actions .spacer{flex:1}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.viewer-body{background:#eef4f2;border-radius:12px;overflow:hidden;min-height:300px;max-height:76vh;display:flex;justify-content:center}
+.viewer-body iframe{width:100%;height:76vh;border:0;background:#fff}
+.viewer-body img{max-width:100%;max-height:76vh;object-fit:contain;display:block}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#0f2a27;color:#f0faf7;padding:11px 18px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .stat-grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bar-val{width:96px;flex-basis:96px}
+}
+@media (max-width:1020px){
+  .member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;flex:none;height:auto;position:relative;padding:11px 14px;flex-direction:row;align-items:center;gap:8px;overflow-x:auto}
+  .brand{padding:0 8px 0 0;flex:0 0 auto}
+  .brand-sub{display:none}
+  .brand-logo{width:32px;height:32px;flex-basis:32px;border-radius:9px}
+  .nav{flex-direction:row;margin:0;gap:2px}
+  .nav a{padding:8px 11px;white-space:nowrap;font-size:13px}
+  .nav a.active{box-shadow:inset 0 -2px 0 #2dd4bf}
+  .side-foot{display:none}
+  .topbar{padding:11px 16px}
+  .view{padding:16px 16px 48px}
+  .grid-2{grid-template-columns:1fr}
+  .stat-grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:620px){
+  h1{font-size:22px}
+  .card{padding:15px 14px}
+  .card .chart-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  .card .chart-svg{min-width:580px}
+  .chart-tip{font-size:11.5px}
+  .member-grid,.report-grid{grid-template-columns:1fr}
+  .stat-grid,.stat-grid.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-grid.three,.form-grid.two{grid-template-columns:1fr 1fr}
+  .hi-grid{grid-template-columns:1fr}
+  .hb-tips{grid-template-columns:1fr}
+  .healthy-bar{padding:14px}
+  .top-actions .btn{padding:7px 10px;font-size:12.5px}
+  .bar-label{width:70px;flex-basis:70px;font-size:12.5px}
+  .bar-val{width:84px;flex-basis:84px}
+  .visit-date{min-width:0}
+  .hero-actions{width:100%}
+  .hero-actions .btn{flex:1}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3.5 12h4l1.5-3 2.5 6 2-4 1 1h5.5"/></svg></span>
+      <div>
+        <div class="brand-name">Family Health</div>
+        <div class="brand-sub">Kulasooriya records</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="#/dashboard" data-nav="dashboard"><span data-ic="dashboard"></span>Dashboard</a>
+      <a href="#/members" data-nav="members"><span data-ic="users"></span>Family members</a>
+      <a href="#/records" data-nav="records"><span data-ic="labs"></span>Lab records</a>
+      <a href="#/reports" data-nav="reports"><span data-ic="files"></span>Reports</a>
+      <a href="#/data" data-nav="data"><span data-ic="data"></span>Data &amp; backup</a>
+    </nav>
+    <div class="side-foot">Offline &amp; private.<br>Stored in this browser only.<br>Not a substitute for medical advice.</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="top-title" id="topTitle">Dashboard</div>
+      <div class="top-actions">
+        <button type="button" class="btn ghost" data-act="open-upload"><span data-ic="upload"></span>Upload report</button>
+        <button type="button" class="btn primary" data-act="add-measurement"><span data-ic="plus"></span>Add measurement</button>
+      </div>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script>
+/* ===== 01-core.js ===== */
+'use strict';
+
+const DATA = window.FAMILY_DATA;
+const STORAGE_KEY = 'familyHealth_v3';
+const FILES_FALLBACK_KEY = 'familyHealth_files_v3';
+const APP_VERSION = '1.0';
+const ADULT_IDS = new Set(['father', 'mother', 'grandmother']);
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  labs: '<path d="M9 3h6"/><path d="M10 3v6.5L5.2 18a2 2 0 0 0 1.8 3h10a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7.5 15h9"/>',
+  files: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+  data: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  chevRight: '<path d="M9 18l6-6-6-6"/>',
+  chevDown: '<path d="M6 9l6 6 6-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
+  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>'
+};
+const Icon = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+/* ---------------- dates & numbers ---------------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function parseISO(s) {
+  const p = String(s || '').split('-').map(Number);
+  return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1);
+}
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = parseISO(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function fmtShort(iso) {
+  if (!iso) return '';
+  const d = parseISO(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
+}
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function ageFromDob(dob) {
+  if (!dob) return null;
+  const d = parseISO(dob), now = new Date();
+  let a = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
+  return a >= 0 && a < 130 ? a : null;
+}
+function fmtNum(v, dec) {
+  if (v == null || v === '') return '—';
+  const n = Number(v);
+  if (!isFinite(n)) return String(v);
+  if (dec != null) return n.toFixed(dec);
+  return String(n);
+}
+const labDisp = v => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : String(+v.toFixed(2))) : String(v == null ? '' : v));
+
+/* ---------------- flags ---------------- */
+function flagClass(f) {
+  if (!f) return '';
+  const s = String(f).toUpperCase().trim();
+  if (/BORDERLINE|EQUIVOCAL|INSUFFICIENT|SLIGHT|MILD|AVERAGE/.test(s)) return 'warn';
+  if (/LOW RISK/.test(s)) return 'good';
+  if (/UNDESIRABLE|DEFICIENT|TOXIC|ABNORMAL|POSITIVE|HIGH RISK/.test(s)) return 'bad';
+  if (/NORMAL|DESIRABLE|OPTIMAL|SUFFICIENT|NEGATIVE|GOOD/.test(s)) return 'good';
+  if (/HIGH|LOW|ELEVATED|REDUCED/.test(s)) return 'bad';
+  return '';
+}
+function flagPill(f) {
+  if (!f) return '<span class="pill neutral">—</span>';
+  const cl = flagClass(f);
+  return `<span class="pill ${cl || 'neutral'}">${esc(f)}</span>`;
+}
+function flagColorHex(f, fallback) {
+  const cl = flagClass(f);
+  return cl === 'bad' ? '#ef4444' : cl === 'warn' ? '#f59e0b' : cl === 'good' ? '#10b981' : (fallback || '#64748b');
+}
+
+const URINE_NORMAL = /^(NIL|NONE|NEGATIVE|ABSENT|NORMAL|CLEAR)$/;
+function urineFlag(k, v) {
+  const key = String(k || '').toUpperCase();
+  const val = String(v == null ? '' : v).toUpperCase().trim();
+  if (!val) return '';
+  const plus = (val.match(/\+/g) || []).length;
+  const isNil = URINE_NORMAL.test(val);
+  if (key === 'COLOUR') {
+    if (isNil || /^(LIGHT|PALE|STRAW|YELLOW|PALE YELLOW|LIGHT YELLOW|STRAW COLOURED)$/.test(val)) return 'good';
+    if (/DARK|AMBER/.test(val)) return 'warn';
+    if (/RED|BROWN|ORANGE|COLA|PINK/.test(val)) return 'bad';
+    return 'warn';
+  }
+  if (key === 'APPEARANCE') {
+    if (/CLEAR|NORMAL/.test(val)) return 'good';
+    if (/SLIGHT/.test(val)) return 'warn';
+    return 'bad';
+  }
+  if (key === 'SPECIFIC GRAVITY' || key === 'REACTION (PH)' || key === 'PH') {
+    const n = parseFloat(val);
+    if (!isFinite(n)) return '';
+    if (key === 'SPECIFIC GRAVITY') return n >= 1.005 && n <= 1.030 ? 'good' : 'warn';
+    return n >= 4.5 && n <= 8.0 ? 'good' : 'warn';
+  }
+  if (key === 'PROTEIN' || key === 'SUGAR (GLUCOSE)' || key === 'KETONES' || key === 'BILE PIGMENT' || key === 'NITRITE') {
+    if (isNil) return 'good';
+    if (/TRACE/.test(val)) return 'warn';
+    if (plus > 0 || /POSITIVE|PRESENT|DETECTED/.test(val)) return 'bad';
+    return 'warn';
+  }
+  if (key === 'UROBILINOGEN') {
+    if (/NORMAL/.test(val)) return 'good';
+    if (/INCREAS|POSITIVE|\+/.test(val)) return 'bad';
+    return 'warn';
+  }
+  if (key === 'PUS CELLS' || key === 'EPITHELIAL CELLS' || key === 'RED CELLS') {
+    if (isNil) return 'good';
+    if (/TRACE/.test(val)) return 'warn';
+    if (plus > 0 || /MANY|PLENTY|ABUNDANT|NUMEROUS|LOADED|PACKED/.test(val)) return 'bad';
+    if (/OCCASIONAL|FEW|RARE|SCANTY/.test(val)) return key === 'RED CELLS' ? 'good' : 'good';
+    const range = val.match(/^(\d+)\s*[-–]\s*(\d+)/);
+    if (range) {
+      const hi = Number(range[2]);
+      if (key === 'PUS CELLS') return hi <= 5 ? 'good' : hi <= 10 ? 'warn' : 'bad';
+      if (key === 'EPITHELIAL CELLS') return hi <= 10 ? 'good' : 'warn';
+      return hi <= 5 ? 'good' : hi <= 10 ? 'warn' : 'bad';
+    }
+    const single = val.match(/^(\d+)$/);
+    if (single) {
+      const n = Number(single[1]);
+      return n <= 5 ? 'good' : n <= 10 ? 'warn' : 'bad';
+    }
+    if (/MODERATE|\+\+?/.test(val)) return 'warn';
+    return key === 'RED CELLS' ? 'good' : 'warn';
+  }
+  if (key === 'CASTS' || key === 'CRYSTALS') {
+    if (isNil) return 'good';
+    if (/HYALINE|FEW|OCCASIONAL/.test(val)) return 'warn';
+    return 'bad';
+  }
+  if (key === 'ORGANISMS') {
+    if (isNil) return 'good';
+    return 'bad';
+  }
+  if (key === 'OTHERS') {
+    if (isNil) return 'good';
+    return 'warn';
+  }
+  return '';
+}
+
+/* ---------------- state ---------------- */
+const MEMBERS = DATA.members;
+const MEMBER_BY_ID = Object.fromEntries(MEMBERS.map(m => [m.id, m]));
+
+function clone(v) { return JSON.parse(JSON.stringify(v)); }
+function seedRecords() {
+  return DATA.records.map(r => { const c = clone(r); c.src = 'bundle'; return c; });
+}
+function defaultState() {
+  return { version: 3, builtFrom: DATA.version, profiles: {}, records: seedRecords(), customReports: [], deletedReportIds: [], settings: { hiddenSeries: [] } };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.version === 3 && Array.isArray(s.records)) {
+        s.profiles = s.profiles || {};
+        s.customReports = Array.isArray(s.customReports) ? s.customReports : [];
+        s.deletedReportIds = Array.isArray(s.deletedReportIds) ? s.deletedReportIds : [];
+        s.settings = Object.assign({ hiddenSeries: [] }, s.settings || {});
+        if (s.builtFrom !== DATA.version) {
+          const custom = s.records.filter(r => r.src === 'custom');
+          s.records = seedRecords().concat(custom);
+          s.builtFrom = DATA.version;
+        }
+        return s;
+      }
+    }
+  } catch (e) { console.warn('Could not read saved data', e); }
+  return defaultState();
+}
+let state = loadState();
+let saveTimer = null;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { toast('Could not save — browser storage is full or blocked'); }
+  }, 50);
+}
+
+/* session-only UI state */
+const ui = {
+  recordsMember: 'all', recordsSearch: '', recordsFlagged: false, recordsLimit: 20,
+  reportsMember: 'all', reportsSearch: '',
+  vitalTab: {}, healthPanel: {}, healthMetric: {}, familyMetric: 'total_cholesterol'
+};
+
+/* ---------------- profiles ---------------- */
+function effProfile(mid) {
+  const m = MEMBER_BY_ID[mid] || {};
+  const p = state.profiles[mid] || {};
+  return {
+    dob: p.dob !== undefined ? p.dob : (m.dob || ''),
+    heightCm: p.heightCm !== undefined ? p.heightCm : (m.heightCm == null ? null : m.heightCm),
+    bloodGroup: p.bloodGroup !== undefined ? p.bloodGroup : (m.bloodGroup || ''),
+    conditions: p.conditions !== undefined ? p.conditions : (m.conditions || []),
+    allergies: p.allergies !== undefined ? p.allergies : (m.allergies || []),
+    medications: p.medications !== undefined ? p.medications : (m.medications || []),
+    notes: p.notes !== undefined ? p.notes : (m.notes || '')
+  };
+}
+function effectiveHeight(mid, rec) {
+  if (rec && rec.heightCm) return Number(rec.heightCm);
+  const h = effProfile(mid).heightCm;
+  return h ? Number(h) : null;
+}
+
+/* ---------------- records & vitals ---------------- */
+function allRecords() {
+  return state.records.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+function recordsFor(mid) { return allRecords().filter(r => r.memberId === mid); }
+function recordsDesc(mid) { return recordsFor(mid).reverse(); }
+function findRecord(mid, date) { return state.records.find(r => r.memberId === mid && r.date === date); }
+function findRecordById(id) { return state.records.find(r => r.id === id); }
+const MANUAL_LAB_KEYS = ['total_cholesterol', 'glucose'];
+function hasVitals(r) {
+  return ['weightKg', 'systolic', 'diastolic', 'pulse', 'tempC', 'spo2'].concat(MANUAL_LAB_KEYS).some(k => r[k] != null && r[k] !== '') || !!(r.notes && String(r.notes).trim());
+}
+function hasBp(r) { return r.systolic != null && r.systolic !== '' && r.diastolic != null && r.diastolic !== ''; }
+function hasLabs(r) { return (r.labs && r.labs.length > 0) || (r.quals && r.quals.length > 0); }
+
+function latestOf(mid, key) {
+  return recordsDesc(mid).find(r => r[key] != null && r[key] !== '') || null;
+}
+function latestBp(mid) { return recordsDesc(mid).find(hasBp) || null; }
+
+function bmiVal(weightKg, heightCm) {
+  if (!weightKg || !heightCm) return null;
+  const m = heightCm / 100;
+  return weightKg / (m * m);
+}
+function bmiInfo(mid, bmi) {
+  if (bmi == null || !isFinite(bmi)) return null;
+  if (!ADULT_IDS.has(mid)) return { label: 'Child', cl: '' };
+  if (bmi < 18.5) return { label: 'Underweight', cl: 'warn' };
+  if (bmi < 25) return { label: 'Healthy range', cl: 'good' };
+  if (bmi < 30) return { label: 'Overweight', cl: 'warn' };
+  return { label: 'Obese', cl: 'bad' };
+}
+function weightPoints(mid) {
+  return recordsFor(mid).filter(r => r.weightKg != null && r.weightKg !== '').map(r => {
+    const bmi = bmiVal(Number(r.weightKg), effectiveHeight(mid, r));
+    return { x: r.date, y: Number(r.weightKg), note: bmi ? `BMI ${bmi.toFixed(1)} · ${bmiInfo(mid, bmi).label}` : '' };
+  });
+}
+function bmiPoints(mid) {
+  return recordsFor(mid).filter(r => r.weightKg != null && r.weightKg !== '').map(r => {
+    const bmi = bmiVal(Number(r.weightKg), effectiveHeight(mid, r));
+    if (bmi == null) return null;
+    return { x: r.date, y: +bmi.toFixed(1), note: bmiInfo(mid, bmi).label };
+  }).filter(Boolean);
+}
+function bpPoints(mid) {
+  return recordsFor(mid).filter(hasBp).map(r => ({ x: r.date, y: Number(r.systolic), y2: Number(r.diastolic), pulse: r.pulse != null && r.pulse !== '' ? Number(r.pulse) : null }));
+}
+function simplePoints(mid, key) {
+  return recordsFor(mid).filter(r => r[key] != null && r[key] !== '').map(r => ({ x: r.date, y: Number(r[key]) }));
+}
+
+/* ---------------- lab catalogue ---------------- */
+const CATALOGUE = (() => {
+  const map = new Map();
+  for (const rec of DATA.records) {
+    for (const l of (rec.labs || [])) {
+      if (!map.has(l.k)) {
+        const s = typeof l.v === 'number' ? String(l.v) : '';
+        const i = s.indexOf('.');
+        map.set(l.k, { k: l.k, n: l.n, u: l.u || '', order: map.size, dec: i < 0 ? 0 : Math.min(2, s.length - i - 1) });
+      }
+    }
+  }
+  return map;
+})();
+const CATALOGUE_LIST = Array.from(CATALOGUE.values());
+
+function manualLabFlag(k, v) {
+  const n = Number(v);
+  if (!isFinite(n)) return '';
+  if (k === 'total_cholesterol') return n >= 240 ? 'HIGH' : n >= 200 ? 'BORDERLINE HIGH' : 'DESIRABLE';
+  if (k === 'glucose') return n >= 126 ? 'HIGH' : n >= 100 ? 'BORDERLINE HIGH' : n < 70 ? 'LOW' : 'DESIRABLE';
+  return '';
+}
+function manualLabRef(k) {
+  if (k === 'total_cholesterol') return 'desirable < 200';
+  if (k === 'glucose') return 'fasting 70 - 99';
+  return '';
+}
+function isManualLabVal(r, k) {
+  return MANUAL_LAB_KEYS.includes(k) && r[k] != null && r[k] !== '' && isFinite(Number(r[k]));
+}
+function latestLab(mid, k) {
+  for (const r of recordsDesc(mid)) {
+    const lab = (r.labs || []).find(x => x.k === k);
+    if (lab) return { rec: r, lab };
+    if (isManualLabVal(r, k)) {
+      const meta = CATALOGUE.get(k) || { n: k, u: '' };
+      const v = Number(r[k]);
+      return { rec: r, lab: { k, n: meta.n, v, u: meta.u, r: manualLabRef(k), f: manualLabFlag(k, v), note: 'Home reading' } };
+    }
+  }
+  return null;
+}
+function metricsFor(mid) {
+  const seen = new Set();
+  const out = [];
+  for (const r of recordsDesc(mid)) for (const l of (r.labs || [])) {
+    if (!seen.has(l.k) && typeof l.v === 'number') { seen.add(l.k); const c = CATALOGUE.get(l.k); if (c) out.push(c); }
+  }
+  for (const r of recordsDesc(mid)) for (const k of MANUAL_LAB_KEYS) {
+    if (!seen.has(k) && isManualLabVal(r, k)) { seen.add(k); const c = CATALOGUE.get(k); if (c) out.push(c); }
+  }
+  return out;
+}
+function labSeries(mid, k) {
+  const out = [];
+  const manualKey = MANUAL_LAB_KEYS.includes(k);
+  for (const r of recordsFor(mid)) {
+    const lab = (r.labs || []).find(x => x.k === k);
+    if (lab && typeof lab.v === 'number') {
+      out.push({ x: r.date, y: lab.v, flag: lab.f, note: [lab.note || '', lab.f || ''].filter(Boolean).join(' · ') });
+    } else if (manualKey && isManualLabVal(r, k)) {
+      const v = Number(r[k]);
+      const f = manualLabFlag(k, v);
+      out.push({ x: r.date, y: v, flag: f, manual: true, note: ['Home reading', f].filter(Boolean).join(' · ') });
+    }
+  }
+  return out;
+}
+function watchList() {
+  const out = [];
+  for (const m of MEMBERS) {
+    const seen = new Set();
+    for (const r of recordsDesc(m.id)) {
+      for (const l of (r.labs || [])) {
+        if (seen.has(l.k)) continue;
+        seen.add(l.k);
+        const cl = flagClass(l.f);
+        if (cl === 'warn' || cl === 'bad') out.push({ member: m, rec: r, lab: l, cl });
+      }
+    }
+  }
+  const rank = { bad: 0, warn: 1 };
+  out.sort((a, b) => rank[a.cl] - rank[b.cl] || (a.rec.date < b.rec.date ? 1 : a.rec.date > b.rec.date ? -1 : 0));
+  return out;
+}
+function familyMetricOptions() {
+  const avail = [];
+  for (const c of CATALOGUE_LIST) {
+    const count = MEMBERS.filter(m => latestLab(m.id, c.k)).length;
+    if (count >= 1) avail.push(Object.assign({ members: count }, c));
+  }
+  return avail.sort((a, b) => b.members - a.members || a.order - b.order);
+}
+
+/* ---------------- reports ---------------- */
+function allReports() {
+  const bundled = DATA.reports.filter(r => !state.deletedReportIds.includes(r.id));
+  const custom = state.customReports.map(r => Object.assign({ custom: true }, r));
+  return bundled.concat(custom).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.title || '').localeCompare(b.title || '')));
+}
+function reportUrl(rep) { return 'reports/' + encodeURIComponent(rep.file); }
+let _reportIndex = null;
+function reportById(id) {
+  if (!_reportIndex) _reportIndex = Object.fromEntries((DATA.reports || []).map(r => [r.id, r]));
+  return _reportIndex[id] || null;
+}
+function referrersForRecord(rec) {
+  const out = [];
+  (rec.reports || []).forEach(x => {
+    const rep = reportById(x.id);
+    const by = (rep && rep.referrer) || x.referrer || '';
+    if (by && !out.includes(by)) out.push(by);
+  });
+  return out;
+}
+function reportNamesFor(rec) {
+  return (rec.reports || []).map(x => x);
+}
+
+/* ===== 02-charts.js ===== */
+'use strict';
+
+const CHARTS = {};
+
+function niceStep(range, count) {
+  const raw = range / Math.max(1, count);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const norm = raw / mag;
+  let step;
+  if (norm <= 1) step = 1;
+  else if (norm <= 2) step = 2;
+  else if (norm <= 2.5) step = 2.5;
+  else if (norm <= 5) step = 5;
+  else step = 10;
+  return step * mag;
+}
+function niceScale(min, max, count) {
+  if (min === max) {
+    const pad = Math.abs(min) * 0.08 || 1;
+    min -= pad; max += pad;
+  }
+  const step = niceStep(max - min, count || 4);
+  const lo = Math.floor(min / step + 1e-9) * step;
+  const hi = Math.ceil(max / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+  return { lo, hi, step, ticks };
+}
+function tickLabel(v, step) {
+  const dec = step < 0.095 ? 2 : step < 1 ? 1 : 0;
+  return (Math.round(v * 100) / 100).toFixed(dec);
+}
+
+function lineChart(cfg) {
+  const W = 760, H = cfg.height || 250;
+  const ml = 48, mr = 14, mt = 14, mb = 30;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const all = [];
+  (cfg.series || []).forEach(s => (s.points || []).forEach(p => { if (typeof p.y === 'number' && isFinite(p.y)) all.push(p); }));
+  if (!all.length) return '';
+
+  const ys = all.map(p => p.y);
+  let min = Math.min(...ys), max = Math.max(...ys);
+  if (cfg.floor != null) min = Math.min(min, cfg.floor);
+  if (cfg.ceil != null) max = Math.max(max, cfg.ceil);
+  const sc = niceScale(min, max, cfg.yTicks || 4);
+  const lo = sc.lo, hi = sc.hi;
+  const y = v => mt + ih - ((v - lo) / (hi - lo)) * ih;
+
+  const times = all.map(p => parseISO(p.x).getTime());
+  let t0 = Math.min(...times), t1 = Math.max(...times);
+  const single = t0 === t1;
+  if (single) { t0 -= 2 * 86400000; t1 += 2 * 86400000; }
+  const x = t => ml + ((t - t0) / (t1 - t0)) * iw;
+
+  const parts = [];
+  // BMI-style coloured bands
+  (cfg.bands || []).forEach(b => {
+    const top = y(Math.min(b.to, hi));
+    const bot = y(Math.max(b.from, lo));
+    if (bot - top < 1) return;
+    parts.push(`<rect x="${ml}" y="${top.toFixed(1)}" width="${iw}" height="${(bot - top).toFixed(1)}" fill="${b.color}" opacity="0.09" stroke="none"></rect>`);
+    if (bot - top >= 16) {
+      parts.push(`<text x="${ml + iw - 6}" y="${((top + bot) / 2 + 3.5).toFixed(1)}" text-anchor="end" class="band-label" fill="${b.color}" opacity="0.9">${esc(b.label)}</text>`);
+    }
+  });
+  // horizontal grid + y labels
+  sc.ticks.forEach(t => {
+    const yy = y(t).toFixed(1);
+    parts.push(`<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" class="grid"></line>`);
+    parts.push(`<text x="${ml - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" class="tick">${tickLabel(t, sc.step)}</text>`);
+  });
+  // x ticks
+  const uniq = Array.from(new Set(times)).sort((a, b) => a - b);
+  let ticksX;
+  if (uniq.length <= 4) ticksX = uniq;
+  else ticksX = [0, 1 / 3, 2 / 3, 1].map(f => t0 + (t1 - t0) * f);
+  ticksX.forEach((tt, i) => {
+    const xx = x(tt);
+    const iso = new Date(tt).toISOString().slice(0, 10);
+    let anchor = 'middle';
+    if (ticksX.length > 1 && i === 0) anchor = 'start';
+    else if (ticksX.length > 1 && i === ticksX.length - 1) anchor = 'end';
+    parts.push(`<text x="${(xx + (anchor === 'start' ? -2 : anchor === 'end' ? 2 : 0)).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" class="tick">${esc(fmtShort(iso))}</text>`);
+  });
+  // baseline
+  parts.push(`<line x1="${ml}" x2="${W - mr}" y1="${(mt + ih).toFixed(1)}" y2="${(mt + ih).toFixed(1)}" class="axis"></line>`);
+  // series lines
+  (cfg.series || []).forEach(s => {
+    const pts = (s.points || []).filter(p => typeof p.y === 'number' && isFinite(p.y)).slice().sort((a, b) => (a.x < b.x ? -1 : a.x > b.x ? 1 : 0));
+    if (!pts.length) return;
+    if (pts.length > 1) {
+      const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(parseISO(p.x).getTime()).toFixed(1)} ${y(p.y).toFixed(1)}`).join(' ');
+      parts.push(`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.3}" stroke-linecap="round" stroke-linejoin="round"${s.dash ? ' stroke-dasharray="6 4"' : ''}></path>`);
+    }
+  });
+  // points on top
+  (cfg.series || []).forEach((s, si) => {
+    (s.points || []).forEach((p, pi) => {
+      if (typeof p.y !== 'number' || !isFinite(p.y)) return;
+      const cx = x(parseISO(p.x).getTime()), cy = y(p.y);
+      const fill = p.flag ? flagColorHex(p.flag, s.color) : s.color;
+      const r = s.dotR || 3.8;
+      parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="1.5" pointer-events="none"></circle>`);
+      parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="transparent" style="cursor:pointer" data-pt="${si}:${pi}" data-chart="${esc(cfg.id)}"></circle>`);
+    });
+  });
+
+  CHARTS[cfg.id] = cfg;
+  return `<div class="chart-wrap" data-chartwrap="${esc(cfg.id)}">`
+    + `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.label || 'Chart')}">${parts.join('')}</svg>`
+    + `<div class="chart-tip" hidden></div></div>`;
+}
+
+function chartTipHtml(cfg, dateStr) {
+  const rows = [];
+  (cfg.series || []).forEach(s => {
+    const p = (s.points || []).find(q => q.x === dateStr);
+    if (!p) return;
+    const val = Number.isInteger(p.y) ? String(p.y) : String(+p.y.toFixed(2));
+    const unit = cfg.unit ? ` <span style="opacity:.7">${esc(cfg.unit)}</span>` : '';
+    let note = p.note || '';
+    if (cfg.noteFn) note = cfg.noteFn(s, p) || note;
+    rows.push(`<div class="tip-row"><span class="dot" style="background:${s.color}"></span>${esc(s.name)} <b>${val}${unit}</b></div>${note ? `<div class="tip-note">${esc(note)}</div>` : ''}`);
+  });
+  if (!rows.length) return '';
+  return `<div class="tip-date">${esc(fmtDate(dateStr))}</div>${rows.join('')}`;
+}
+
+function hideChartTips() {
+  $$('.chart-tip').forEach(t => { t.hidden = true; });
+  $$('.chart-wrap').forEach(w => { delete w.dataset.tipKey; });
+}
+function onChartPointer(e) {
+  const target = e.target && e.target.closest ? e.target.closest('[data-pt]') : null;
+  const wrap = e.target && e.target.closest ? e.target.closest('.chart-wrap') : null;
+  if (!target || !wrap) {
+    hideChartTips();
+    return;
+  }
+  const cfg = CHARTS[target.getAttribute('data-chart')];
+  if (!cfg) return;
+  const wrapId = wrap.getAttribute('data-chartwrap');
+  const pt = (cfg.series || [])[parseInt(target.getAttribute('data-pt'), 10)];
+  let dateStr = null;
+  if (pt) {
+    const m = target.getAttribute('data-pt').split(':');
+    const s = cfg.series[+m[0]];
+    const p = s && s.points[+m[1]];
+    if (p) dateStr = p.x;
+  }
+  if (!dateStr) return;
+  const key = wrapId + '|' + dateStr;
+  const tip = wrap.querySelector('.chart-tip');
+  if (wrap.dataset.tipKey !== key) {
+    const html = chartTipHtml(cfg, dateStr);
+    if (!html) { tip.hidden = true; return; }
+    tip.innerHTML = html;
+    tip.hidden = false;
+    wrap.dataset.tipKey = key;
+  }
+  const wr = wrap.getBoundingClientRect();
+  const cr = target.getBoundingClientRect();
+  const cx = cr.left - wr.left + cr.width / 2 + wrap.scrollLeft;
+  const cy = cr.top - wr.top + cr.height / 2 + wrap.scrollTop;
+  let left = cx - tip.offsetWidth / 2;
+  const maxLeft = Math.max(4, wrap.scrollLeft + wrap.clientWidth - tip.offsetWidth - 4);
+  left = Math.max(wrap.scrollLeft + 4, Math.min(maxLeft, left));
+  let top = cy - tip.offsetHeight - 12;
+  if (top < 2) top = cy + 14;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+function sparkline(values, color, w, h) {
+  w = w || 64; h = h || 22;
+  if (!values || values.length < 2) return '';
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pad = 3;
+  const pts = values.map((v, i) => [pad + (i / (values.length - 1)) * (w - 2 * pad), h - pad - ((v - min) / span) * (h - 2 * pad)]);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" fill="${color}"/></svg>`;
+}
+
+/* HTML bar list used for the family lab comparison */
+function barListHtml(items) {
+  if (!items.length) return '';
+  const max = Math.max(...items.map(i => i.value), 0.0001);
+  return '<div class="bars">' + items.map(i => {
+    const pct = Math.max(2, Math.round((i.value / max) * 100));
+    return `<div class="bar-row">`
+      + `<div class="bar-label" title="${esc(i.label)}"><span class="dot" style="background:${i.color}"></span>${esc(i.label)}</div>`
+      + `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${i.color}"></div></div>`
+      + `<div class="bar-val"><b>${esc(i.display)}</b> <span class="unit">${esc(i.unit || '')}</span>${i.flag ? `<div class="bar-sub" style="color:${flagColorHex(i.flag)}">${esc(i.flag)}</div>` : ''}</div>`
+      + `</div>`;
+  }).join('') + '</div>';
+}
+
+/* ===== 03-modals.js ===== */
+'use strict';
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------------- modal plumbing ---------------- */
+let confirmCb = null;
+function openModal(html, opts) {
+  opts = opts || {};
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" data-act="modal-backdrop"><div class="modal${opts.lg ? ' modal-lg' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+  document.body.classList.add('modal-open');
+  const first = document.querySelector('#modalRoot input:not([type=hidden]):not([type=file]), #modalRoot select, #modalRoot textarea');
+  if (first && opts.focus !== false) setTimeout(() => { try { first.focus(); } catch (e) {} }, 30);
+}
+function closeModal() {
+  document.getElementById('modalRoot').innerHTML = '';
+  document.body.classList.remove('modal-open');
+  confirmCb = null;
+}
+function confirmModal(opts) {
+  openModal(`<div class="modal-head"><div><h3>${esc(opts.title)}</h3>${opts.bodyHtml ? `<p class="muted">${opts.bodyHtml}</p>` : ''}</div><button type="button" class="icon-btn" data-act="close-modal" aria-label="Close">${Icon('x')}</button></div>
+    <div class="modal-actions"><span class="spacer"></span><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="button" class="btn ${opts.danger ? 'danger' : 'primary'}" data-act="confirm-ok">${esc(opts.okText || 'Confirm')}</button></div>`, { focus: false });
+  confirmCb = opts.onOk || null;
+}
+function modalHead(title, sub) {
+  return `<div class="modal-head"><div><h3>${esc(title)}</h3>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}</div><button type="button" class="icon-btn" data-act="close-modal" aria-label="Close">${Icon('x')}</button></div>`;
+}
+
+/* ---------------- browser file storage ---------------- */
+const IDB_NAME = 'familyhealth-files', IDB_STORE = 'files';
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('no indexedDB')); return; }
+    let req;
+    try { req = indexedDB.open(IDB_NAME, 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('idb open failed'));
+    req.onblocked = () => reject(new Error('idb blocked'));
+  });
+}
+async function idbPut(key, blob) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, key);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error || new Error('aborted')); };
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const rq = tx.objectStore(IDB_STORE).get(key);
+    rq.onsuccess = () => { db.close(); resolve(rq.result); };
+    rq.onerror = () => { db.close(); reject(rq.error); };
+  });
+}
+async function idbDel(key) {
+  const db = await idbOpen();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+function fallbackFiles() {
+  try { return JSON.parse(localStorage.getItem(FILES_FALLBACK_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function saveFallbackFiles(map) {
+  try { localStorage.setItem(FILES_FALLBACK_KEY, JSON.stringify(map)); return true; } catch (e) { return false; }
+}
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+function dataUrlToSize(dataUrl) {
+  const i = dataUrl.indexOf(',');
+  return i < 0 ? dataUrl.length : Math.floor((dataUrl.length - i - 1) * 0.75);
+}
+async function filePut(key, blob) {
+  try { await idbPut(key, blob); return { ok: true, store: 'idb' }; }
+  catch (e) { console.warn('IndexedDB unavailable, using fallback storage', e); }
+  if (blob.size > 2.5 * 1024 * 1024) return { ok: false, reason: 'This browser blocks IndexedDB for local files, and the fallback store is limited to ~2.5 MB. Try a smaller file or serve the folder over http://localhost.' };
+  const dataUrl = await blobToDataUrl(blob);
+  const map = fallbackFiles();
+  map[key] = { dataUrl, type: blob.type, name: blob.name || '' };
+  if (!saveFallbackFiles(map)) return { ok: false, reason: 'Browser storage is full or blocked.' };
+  return { ok: true, store: 'local' };
+}
+async function fileGet(key) {
+  try { const b = await idbGet(key); if (b) return { blob: b }; } catch (e) {}
+  const fb = fallbackFiles()[key];
+  if (fb) return { dataUrl: fb.dataUrl, type: fb.type };
+  return null;
+}
+async function fileDel(key) {
+  try { await idbDel(key); } catch (e) {}
+  const map = fallbackFiles();
+  if (map[key]) { delete map[key]; saveFallbackFiles(map); }
+}
+
+function openViewer(title, url, type, downloadName) {
+  const isImg = /^image\//.test(type || '');
+  const body = isImg ? `<img src="${url}" alt="${esc(title)}">` : `<iframe src="${url}" title="${esc(title)}"></iframe>`;
+  openModal(`<div class="viewer-head"><div><h3>${esc(title)}</h3><div class="muted small">Uploaded file${downloadName ? ' · ' + esc(downloadName) : ''}</div></div>
+    <div style="display:flex;gap:6px"><a class="btn sm" href="${url}" download="${esc(downloadName || title)}">${Icon('download')} Download</a><button type="button" class="btn sm ghost" data-act="close-modal">${Icon('x')} Close</button></div></div>
+    <div class="viewer-body">${body}</div>`, { lg: true, focus: false });
+}
+async function openReport(rep) {
+  if (!rep.custom) {
+    const w = window.open(reportUrl(rep), '_blank', 'noopener');
+    if (!w) toast('Pop-up blocked — allow pop-ups for this page to open reports');
+    return;
+  }
+  const got = await fileGet(rep.fileKey);
+  if (!got) { toast('Stored file not found in this browser'); return; }
+  if (got.blob) {
+    const url = URL.createObjectURL(got.blob);
+    const w = window.open(url, '_blank', 'noopener');
+    if (!w) toast('Pop-up blocked — allow pop-ups to view the file');
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } else {
+    openViewer(rep.title, got.dataUrl, got.type || rep.mime, rep.fileName);
+  }
+}
+
+/* ---------------- profile modal ---------------- */
+const BLOOD_GROUPS = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+function openProfileModal(mid) {
+  const m = MEMBER_BY_ID[mid];
+  const p = effProfile(mid);
+  openModal(`${modalHead('Edit profile', m.name)}
+  <form class="form" data-form="profile" data-member="${esc(mid)}" novalidate>
+    <input type="hidden" name="memberId" value="${esc(mid)}">
+    <div class="form-grid three">
+      <label class="field"><span>Date of birth</span><input type="date" name="dob" value="${esc(p.dob || '')}" max="${todayISO()}"></label>
+      <label class="field"><span>Height (cm)</span><input type="number" name="heightCm" inputmode="decimal" step="0.1" min="30" max="250" placeholder="e.g. 170" value="${p.heightCm != null && p.heightCm !== '' ? esc(p.heightCm) : ''}"></label>
+      <label class="field"><span>Blood group</span><select name="bloodGroup">${BLOOD_GROUPS.map(g => `<option value="${g}"${p.bloodGroup === g ? ' selected' : ''}>${g || 'Unknown'}</option>`).join('')}</select></label>
+    </div>
+    <div class="form-grid two">
+      <label class="field"><span>Sicknesses / conditions (comma separated)</span><input type="text" name="conditions" placeholder="e.g. Hypertension, Diabetes" value="${esc((p.conditions || []).join(', '))}"></label>
+      <label class="field"><span>Allergies (comma separated)</span><input type="text" name="allergies" placeholder="e.g. Penicillin" value="${esc((p.allergies || []).join(', '))}"></label>
+    </div>
+    <label class="field"><span>Medicines (comma separated)</span><input type="text" name="medications" placeholder="e.g. Metformin 500 mg, Atorvastatin 10 mg" value="${esc((p.medications || []).join(', '))}"></label>
+    <label class="field"><span>Notes</span><textarea name="notes" rows="2" placeholder="Anything to remember for appointments">${esc(p.notes || '')}</textarea></label>
+    <div class="form-note">Height is used with weight to calculate BMI. Date of birth lets the app show age. Allergies, sicknesses and medicines are listed on the profile after Measurements.</div>
+    <div class="modal-actions"><span class="spacer"></span><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">${Icon('check')} Save profile</button></div>
+  </form>`);
+}
+function saveProfileForm(form) {
+  const mid = form.getAttribute('data-member');
+  if (!MEMBER_BY_ID[mid]) return;
+  const fd = new FormData(form);
+  const hRaw = String(fd.get('heightCm') || '').trim();
+  let heightCm = null;
+  if (hRaw !== '') {
+    heightCm = Number(hRaw);
+    if (!isFinite(heightCm) || heightCm < 30 || heightCm > 250) { toast('Height must be between 30 and 250 cm'); return; }
+  }
+  const dob = String(fd.get('dob') || '').trim();
+  if (dob && dob > todayISO()) { toast('Date of birth cannot be in the future'); return; }
+  const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+  state.profiles[mid] = {
+    dob,
+    heightCm,
+    bloodGroup: String(fd.get('bloodGroup') || ''),
+    conditions: list(fd.get('conditions')),
+    allergies: list(fd.get('allergies')),
+    medications: list(fd.get('medications')),
+    notes: String(fd.get('notes') || '').trim()
+  };
+  saveState();
+  closeModal();
+  toast('Profile saved');
+  render({ keepScroll: true });
+}
+
+/* ---------------- measurement modal ---------------- */
+const MEAS_RANGES = {
+  weightKg: [1, 400, 'Weight must be between 1 and 400 kg'],
+  heightCm: [30, 250, 'Height must be between 30 and 250 cm'],
+  systolic: [50, 300, 'Systolic BP must be between 50 and 300 mmHg'],
+  diastolic: [30, 200, 'Diastolic BP must be between 30 and 200 mmHg'],
+  pulse: [20, 250, 'Pulse must be between 20 and 250 bpm'],
+  tempC: [30, 45, 'Temperature must be between 30 and 45 °C'],
+  spo2: [50, 100, 'SpO₂ must be between 50 and 100 %'],
+  total_cholesterol: [50, 700, 'Cholesterol must be between 50 and 700 mg/dL'],
+  glucose: [20, 800, 'Blood sugar must be between 20 and 800 mg/dL']
+};
+function measField(label, name, value, unit, opts) {
+  opts = opts || {};
+  return `<label class="field"><span>${esc(label)}${unit ? ` <span class="muted">(${esc(unit)})</span>` : ''}</span><input type="number" name="${name}" inputmode="decimal" step="${opts.step || 'any'}" min="${opts.min != null ? opts.min : ''}" max="${opts.max != null ? opts.max : ''}" placeholder="${esc(opts.ph || '')}" value="${value != null && value !== '' ? esc(value) : ''}"></label>`;
+}
+function openMeasurementModal(memberId, recordId) {
+  const rec = recordId ? findRecordById(recordId) : null;
+  const mid = rec ? rec.memberId : (memberId || '');
+  const member = mid ? MEMBER_BY_ID[mid] : null;
+  const selMid = mid || 'father';
+  const prof = effProfile(selMid);
+  const date = rec ? rec.date : todayISO();
+  const memberField = rec
+    ? `<input type="hidden" name="memberId" value="${esc(mid)}"><div class="form-note">${esc(rec.memberId && MEMBER_BY_ID[rec.memberId] ? MEMBER_BY_ID[rec.memberId].name : '')} · ${esc(fmtDate(rec.date))}</div>`
+    : `<label class="field"><span>Family member</span><select name="memberId" data-change="meas-member">${MEMBERS.map(m => `<option value="${m.id}"${m.id === selMid ? ' selected' : ''}>${esc(m.name)}${m.relation ? ' — ' + esc(m.relation) : ''}</option>`).join('')}</select></label>`;
+  const v = (k) => rec && rec[k] != null ? rec[k] : '';
+  openModal(`${modalHead(rec ? 'Edit visit' : 'Add measurement', rec ? 'Update the visit reason, vitals, cholesterol, sugar or profile details for this date.' : 'Record the reason for a visit, weight, blood pressure, cholesterol, blood sugar and other details at home.')}
+  <form class="form" data-form="measurement" data-record="${rec ? esc(rec.id) : ''}" novalidate>
+    <div class="form-grid two">
+      ${memberField}
+      <label class="field"><span>Date</span><input type="date" name="date" value="${esc(date)}" max="${todayISO()}" required></label>
+    </div>
+    <div class="form-section-title">Reason for this visit</div>
+    <label class="field"><span>Why were these tests done? <span class="muted">(optional — lab reports don't print this)</span></span><textarea name="reason" rows="2" maxlength="240" placeholder="e.g. Annual check-up, chest pain, follow-up for cholesterol">${esc(rec && rec.reason ? rec.reason : '')}</textarea></label>
+    <div class="form-section-title">Body measurements</div>
+    <div class="form-grid two">
+      ${measField('Weight', 'weightKg', v('weightKg'), 'kg', { min: 1, max: 400, ph: 'e.g. 72.5' })}
+      ${measField('Height', 'heightCm', v('heightCm'), 'cm', { min: 30, max: 250, ph: prof.heightCm ? `Profile: ${prof.heightCm} cm` : 'e.g. 170' })}
+    </div>
+    <div class="form-section-title">Vitals</div>
+    <div class="form-grid three">
+      ${measField('Systolic BP', 'systolic', v('systolic'), 'mmHg', { min: 50, max: 300, ph: '120' })}
+      ${measField('Diastolic BP', 'diastolic', v('diastolic'), 'mmHg', { min: 30, max: 200, ph: '80' })}
+      ${measField('Pulse', 'pulse', v('pulse'), 'bpm', { min: 20, max: 250, ph: '72' })}
+      ${measField('SpO₂', 'spo2', v('spo2'), '%', { min: 50, max: 100, ph: '98' })}
+      ${measField('Temperature', 'tempC', v('tempC'), '°C', { min: 30, max: 45, ph: '36.8' })}
+    </div>
+    <div class="form-section-title">Cholesterol &amp; blood sugar</div>
+    <div class="form-grid two">
+      ${measField('Total cholesterol', 'total_cholesterol', v('total_cholesterol'), 'mg/dL', { min: 50, max: 700, ph: 'e.g. 180' })}
+      ${measField('Blood sugar (fasting)', 'glucose', v('glucose'), 'mg/dL', { min: 20, max: 800, ph: 'e.g. 95' })}
+    </div>
+    <div class="form-section-title">Allergies, sicknesses &amp; medicines</div>
+    <div class="form-grid three">
+      <label class="field"><span>Allergies <span class="muted">(comma separated)</span></span><input type="text" name="allergies" placeholder="e.g. Penicillin, Dust" value="${esc((prof.allergies || []).join(', '))}"></label>
+      <label class="field"><span>Sicknesses <span class="muted">(comma separated)</span></span><input type="text" name="conditions" placeholder="e.g. High cholesterol, Diabetes" value="${esc((prof.conditions || []).join(', '))}"></label>
+      <label class="field"><span>Medicines <span class="muted">(comma separated)</span></span><input type="text" name="medications" placeholder="e.g. Metformin 500 mg" value="${esc((prof.medications || []).join(', '))}"></label>
+    </div>
+    <label class="field"><span>Notes (optional)</span><textarea name="notes" rows="2" placeholder="e.g. Measured after breakfast, felt dizzy">${esc(rec && rec.notes ? rec.notes : '')}</textarea></label>
+    <div class="form-note">Leave anything you didn't measure blank. Cholesterol and sugar entries appear in the health-area charts alongside lab reports. Allergies, sicknesses and medicines update the profile. Visit reasons, notes and the referring doctor print on each visit. Entries for the same person and date are saved together in one visit record.</div>
+    <div class="modal-actions"><span class="spacer"></span><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">${Icon('check')} Save measurements</button></div>
+  </form>`);
+}
+const VITAL_KEYS = ['weightKg', 'heightCm', 'systolic', 'diastolic', 'pulse', 'tempC', 'spo2'];
+function saveMeasurementForm(form) {
+  const fd = new FormData(form);
+  const memberId = String(fd.get('memberId') || '');
+  if (!MEMBER_BY_ID[memberId]) { toast('Choose a family member'); return; }
+  const date = String(fd.get('date') || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Enter a valid date'); return; }
+  if (date > todayISO()) { toast('Date cannot be in the future'); return; }
+  const data = {};
+  let err = '';
+  const entryKeys = VITAL_KEYS.concat(MANUAL_LAB_KEYS);
+  for (const k of entryKeys) {
+    const raw = String(fd.get(k) || '').trim();
+    if (raw === '') { data[k] = null; continue; }
+    const n = Number(raw);
+    const r = MEAS_RANGES[k];
+    if (!isFinite(n) || n < r[0] || n > r[1]) { if (!err) err = r[2]; continue; }
+    data[k] = n;
+  }
+  if (err) { toast(err); return; }
+  const notes = String(fd.get('notes') || '').trim();
+  const reason = String(fd.get('reason') || '').trim();
+  data.notes = notes;
+  if ((data.systolic == null) !== (data.diastolic == null)) { toast('Enter both systolic and diastolic blood pressure'); return; }
+  if (data.systolic != null && data.systolic <= data.diastolic) { toast('Systolic BP must be higher than diastolic BP'); return; }
+
+  const prof = effProfile(memberId);
+  const splitList = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+  const nextAllergies = splitList(fd.get('allergies'));
+  const nextConditions = splitList(fd.get('conditions'));
+  const nextMedications = splitList(fd.get('medications'));
+  const profDiff = nextAllergies.join('|') !== (prof.allergies || []).join('|') || nextConditions.join('|') !== (prof.conditions || []).join('|') || nextMedications.join('|') !== (prof.medications || []).join('|');
+  const nextProf = () => Object.assign({}, effProfile(memberId), { allergies: nextAllergies, conditions: nextConditions, medications: nextMedications });
+
+  const recordId = form.getAttribute('data-record') || '';
+  const hasMeasure = VITAL_KEYS.concat(MANUAL_LAB_KEYS).some(k => k !== 'heightCm' && data[k] != null) || notes !== '';
+  const hasAny = hasMeasure || reason !== '';
+  if (!hasAny && !profDiff) { toast('Enter at least one measurement or note'); return; }
+  if (!hasAny) {
+    state.profiles[memberId] = nextProf();
+    saveState();
+    closeModal();
+    toast('Profile details saved');
+    render({ keepScroll: true });
+    return;
+  }
+  if (!hasMeasure && !(recordId && findRecordById(recordId))) { toast('Enter at least one measurement or note for a new entry'); return; }
+
+  let rec = recordId ? findRecordById(recordId) : null;
+  if (rec) {
+    if (rec.date !== date) {
+      const clash = findRecord(rec.memberId, date);
+      if (clash && clash !== rec) { toast('There is already a record for that member on ' + fmtDate(date)); return; }
+      rec.date = date;
+    }
+  } else {
+    rec = findRecord(memberId, date);
+  }
+  if (!rec) {
+    let id = `${memberId}_${date}`;
+    if (findRecordById(id)) id += '_' + Date.now().toString(36);
+    rec = { id, memberId, date, labs: [], quals: [], reports: [], src: 'custom' };
+    state.records.push(rec);
+  }
+  entryKeys.forEach(k => {
+    if (data[k] == null) delete rec[k];
+    else rec[k] = data[k];
+  });
+  if (notes === '') delete rec.notes; else rec.notes = notes;
+  if (reason === '') delete rec.reason; else rec.reason = reason;
+  if (profDiff) {
+    state.profiles[memberId] = nextProf();
+  }
+  // Keep the profile height in sync the first time a height is entered.
+  if (data.heightCm != null && !effProfile(memberId).heightCm) {
+    state.profiles[memberId] = Object.assign({}, effProfile(memberId), { heightCm: data.heightCm });
+  }
+  saveState();
+  closeModal();
+  toast(profDiff ? 'Measurements and profile details saved' : 'Measurements saved');
+  render({ keepScroll: true });
+}
+
+/* ---------------- upload report modal ---------------- */
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+function openUploadModal() {
+  openModal(`${modalHead('Upload a report', 'Attach a PDF or photo of a lab report. The file stays in this browser.')}
+  <form class="form" data-form="upload" novalidate>
+    <div class="form-grid two">
+      <label class="field"><span>Family member</span><select name="memberId">${MEMBERS.map(m => `<option value="${m.id}">${esc(m.name)}${m.relation ? ' — ' + esc(m.relation) : ''}</option>`).join('')}</select></label>
+      <label class="field"><span>Report date</span><input type="date" name="date" value="${todayISO()}" max="${todayISO()}" required></label>
+    </div>
+    <label class="field"><span>Title</span><input type="text" name="title" maxlength="80" placeholder="e.g. Lipid Profile" required></label>
+    <label class="field"><span>File (PDF or image, max 15 MB)</span><input type="file" name="file" accept="application/pdf,image/*" required></label>
+    <div class="form-note">Uploaded files are stored locally in your browser (IndexedDB) and listed under Reports. They are not included in the JSON backup export.</div>
+    <div class="modal-actions"><span class="spacer"></span><button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="submit" class="btn primary">${Icon('upload')} Upload report</button></div>
+  </form>`);
+}
+async function saveUploadForm(form) {
+  const fd = new FormData(form);
+  const memberId = String(fd.get('memberId') || '');
+  const date = String(fd.get('date') || '').trim();
+  const title = String(fd.get('title') || '').trim();
+  const fileInput = form.querySelector('input[type=file]');
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!MEMBER_BY_ID[memberId]) { toast('Choose a family member'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Enter a valid report date'); return; }
+  if (date > todayISO()) { toast('Date cannot be in the future'); return; }
+  if (!title) { toast('Enter a title for the report'); return; }
+  if (!file) { toast('Choose a file to upload'); return; }
+  if (file.size > MAX_UPLOAD_BYTES) { toast('File is larger than 15 MB'); return; }
+  const btn = form.querySelector('button[type=submit]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  const fileKey = 'up_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  let put;
+  try { put = await filePut(fileKey, file); }
+  catch (e) { put = { ok: false, reason: 'Could not store the file in this browser.' }; }
+  if (!put.ok) {
+    toast(put.reason || 'Could not store the file');
+    if (btn) { btn.disabled = false; btn.innerHTML = `${Icon('upload')} Upload report`; }
+    return;
+  }
+  state.customReports.push({
+    id: 'custom_' + Date.now().toString(36),
+    memberId, date, title,
+    fileName: file.name || 'report',
+    size: file.size,
+    mime: file.type || 'application/pdf',
+    fileKey,
+    uploadedAt: new Date().toISOString()
+  });
+  saveState();
+  closeModal();
+  toast('Report uploaded');
+  render({ keepScroll: true });
+}
+
+/* ---------------- restore / erase ---------------- */
+function restoreBundledRecords() {
+  confirmModal({
+    title: 'Restore bundled lab data?',
+    bodyHtml: 'Your edited vitals, notes, visit reasons, custom measurements and uploaded reports are kept. Only the original 41 bundled lab visit records are reset to their original state.',
+    okText: 'Restore bundled data',
+    onOk: () => {
+      const custom = state.records.filter(r => r.src === 'custom');
+      const savedById = {};
+      state.records.forEach(r => { if (r.src !== 'custom') savedById[r.id] = r; });
+      const fresh = seedRecords().map(r => {
+        const old = savedById[r.id];
+        if (old) VITAL_KEYS.forEach(k => { if (old[k] != null) r[k] = old[k]; });
+        if (old && old.notes) r.notes = old.notes;
+        if (old && old.reason) r.reason = old.reason;
+        return r;
+      });
+      state.records = fresh.concat(custom);
+      state.deletedReportIds = [];
+      saveState();
+      toast('Bundled data restored');
+      render({ keepScroll: true });
+    }
+  });
+}
+function eraseAllData() {
+  confirmModal({
+    title: 'Erase all local data?',
+    bodyHtml: 'This removes every measurement, profile edit, uploaded report and filter from this browser and goes back to the data bundled in the app. This cannot be undone — export a backup first if you need one.',
+    okText: 'Erase everything',
+    danger: true,
+    onOk: async () => {
+      try {
+        const map = fallbackFiles();
+        for (const rep of state.customReports) {
+          if (rep.fileKey) { await fileDel(rep.fileKey); if (map[rep.fileKey]) delete map[rep.fileKey]; }
+        }
+        saveFallbackFiles(map);
+      } catch (e) {}
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = defaultState();
+      ui.recordsLimit = 20; ui.recordsMember = 'all'; ui.recordsSearch = ''; ui.recordsFlagged = false;
+      ui.reportsMember = 'all'; ui.reportsSearch = ''; ui.vitalTab = {}; ui.healthPanel = {}; ui.healthMetric = {}; ui.familyMetric = 'total_cholesterol';
+      saveState();
+      toast('All local data erased');
+      location.hash = '#/dashboard';
+      render();
+    }
+  });
+}
+
+/* ---------------- backup export / import ---------------- */
+function exportBackup() {
+  const backup = {
+    app: 'Family Health', version: 3, exportedAt: new Date().toISOString(),
+    profiles: state.profiles, records: state.records, customReports: state.customReports,
+    deletedReportIds: state.deletedReportIds, settings: state.settings
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = `family-health-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  toast('Backup downloaded');
+}
+function importBackupFile(file) {
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { toast('Backup file is too large'); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    let b;
+    try { b = JSON.parse(String(fr.result)); } catch (e) { toast('That file is not a valid backup'); return; }
+    if (!b || !Array.isArray(b.records) || !b.profiles) { toast('That file is not a Family Health backup'); return; }
+    confirmModal({
+      title: 'Import this backup?',
+      bodyHtml: `The backup contains <b>${b.records.length}</b> visit records and <b>${Object.keys(b.profiles).length}</b> edited profiles. Importing replaces your current local data (uploaded files in this browser are kept).`,
+      okText: 'Import backup',
+      onOk: () => {
+        state.profiles = b.profiles || {};
+        state.records = b.records.map(r => Object.assign({ src: 'custom' }, r));
+        state.customReports = Array.isArray(b.customReports) ? b.customReports : [];
+        state.deletedReportIds = Array.isArray(b.deletedReportIds) ? b.deletedReportIds : [];
+        state.settings = Object.assign({ hiddenSeries: [] }, b.settings || {});
+        state.builtFrom = DATA.version;
+        saveState();
+        toast('Backup imported');
+        render({ keepScroll: true });
+      }
+    });
+  };
+  fr.onerror = () => toast('Could not read the backup file');
+  fr.readAsText(file);
+}
+
+/* ===== 04-views.js ===== */
+'use strict';
+
+/* ---------------- shared bits ---------------- */
+function avatarHtml(member, cls) {
+  const initials = String(member.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  return `<span class="avatar ${cls || ''}" style="background:${member.color}" aria-hidden="true">${esc(initials)}</span>`;
+}
+function memberMini(member) {
+  return `<span class="mini-member"><span class="dot" style="background:${member.color}"></span>${esc(member.name)}</span>`;
+}
+function pdfBadge(extra) {
+  return `<span class="pdf-badge${extra ? ' ' + extra : ''}" aria-hidden="true">PDF</span>`;
+}
+function labsCount(rec) { return (rec.labs || []).length + (rec.quals || []).length; }
+function flaggedCount(rec) {
+  const a = (rec.labs || []).filter(l => { const c = flagClass(l.f); return c === 'warn' || c === 'bad'; }).length;
+  const b = (rec.quals || []).filter(q => { const c = urineFlag(q.k, q.v); return c === 'warn' || c === 'bad'; }).length;
+  return a + b;
+}
+function vitalSummary(mid) {
+  const wRec = latestOf(mid, 'weightKg');
+  const weight = wRec ? Number(wRec.weightKg) : null;
+  const bmi = weight != null ? bmiVal(weight, effectiveHeight(mid, wRec)) : null;
+  return {
+    wRec, weight, bmi,
+    bpRec: latestBp(mid),
+    pulseRec: latestOf(mid, 'pulse'),
+    spo2Rec: latestOf(mid, 'spo2'),
+    tempRec: latestOf(mid, 'tempC')
+  };
+}
+function bmiText(mid, bmi) {
+  if (bmi == null || !isFinite(bmi)) return '';
+  const info = bmiInfo(mid, bmi);
+  return `<span style="color:${info.cl === 'good' ? 'var(--good)' : info.cl === 'bad' ? 'var(--bad)' : info.cl === 'warn' ? 'var(--warn)' : 'var(--muted)'}">${esc(info.label)}</span>`;
+}
+
+function labsTable(labs) {
+  if (!labs || !labs.length) return '<div class="empty-inline">No numeric lab results saved for this visit.</div>';
+  return `<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Investigation</th><th class="num">Result</th><th>Reference</th><th>Flag</th></tr></thead>
+    <tbody>${labs.map(l => {
+      const cl = flagClass(l.f);
+      return `<tr class="${cl ? 'flagged ' + cl : ''}">
+        <td><b>${esc(l.n)}</b></td>
+        <td class="num"><b>${esc(labDisp(l.v))}</b>${l.u ? ` <span class="unit">${esc(l.u)}</span>` : ''}${l.abs ? `<div class="abs">${esc(l.abs)}</div>` : ''}${l.note ? `<div class="abs">Note: ${esc(l.note)}</div>` : ''}</td>
+        <td>${esc(l.r || '—')}</td>
+        <td>${flagPill(l.f)}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function qualsTable(quals) {
+  if (!quals || !quals.length) return '';
+  return `<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Urine test</th><th>Result</th><th>Flag</th></tr></thead>
+    <tbody>${quals.map(q => {
+      const cl = urineFlag(q.k, q.v);
+      const txt = cl === 'bad' ? 'ABNORMAL' : cl === 'warn' ? 'BORDERLINE' : cl === 'good' ? 'NORMAL' : '';
+      return `<tr class="${cl ? 'flagged ' + cl : ''}"><td><b>${esc(q.n || q.k)}</b></td><td><b>${esc(q.v)}</b></td><td>${txt ? `<span class="pill ${cl}">${txt}</span>` : '<span class="pill neutral">—</span>'}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function visitHtml(rec, open) {
+  const labs = rec.labs || [], quals = rec.quals || [];
+  const flagged = flaggedCount(rec);
+  const badCount = labs.filter(l => flagClass(l.f) === 'bad').length + quals.filter(q => urineFlag(q.k, q.v) === 'bad').length;
+  const reports = rec.reports || [];
+  const referrers = referrersForRecord(rec);
+  const panels = Array.from(new Set(reports.map(r => r.title).filter(Boolean)));
+  const summaryLabel = panels.length ? panels.join(' · ') : (labs.length ? 'Lab results' : 'Urine report');
+  return `<details class="visit"${open ? ' open' : ''}>
+    <summary>
+      <span class="visit-date">${fmtDate(rec.date)}</span>
+      <span class="visit-panels">${esc(summaryLabel)}</span>
+      ${flagged ? `<span class="pill ${badCount ? 'bad' : 'warn'}">${flagged} flagged</span>` : `<span class="pill good">No flags</span>`}
+      <span class="chev">${Icon('chevDown')}</span>
+    </summary>
+    <div class="visit-body">
+      ${rec.reason
+        ? `<div class="visit-reason"><b>Reason / cause:</b> ${esc(rec.reason)}</div>`
+        : `<div class="visit-reason muted">Reason / cause not recorded. <button type="button" class="link-btn" data-act="edit-measurement" data-id="${esc(rec.id)}">Add reason</button></div>`}
+      ${labs.length ? labsTable(labs) : ''}
+      ${quals.length ? `<div class="${labs.length ? 'section-gap' : ''}">${qualsTable(quals)}</div>` : ''}
+      ${rec.notes ? `<div class="visit-notes"><b>Notes:</b> ${esc(rec.notes)}</div>` : ''}
+      <div class="visit-foot">
+        <div class="attachments">${referrers.length ? `<span class="visit-ref"><span class="muted small">Referred by:</span>${referrers.map(r => `<span class="tag">${esc(r)}</span>`).join('')}</span>` : ''}${reports.length ? `<span class="muted small">Source reports:</span>${reports.map(r => `<a class="tag" href="${reportUrl(r)}" target="_blank" rel="noopener">${Icon('files')} ${esc(r.title)}</a>`).join('')}` : '<span class="muted small">No attached source reports</span>'}</div>
+        <div class="visit-actions">
+          <button type="button" class="icon-btn" data-act="edit-measurement" data-id="${esc(rec.id)}" title="Edit reason, vitals and notes" aria-label="Edit reason, vitals and notes">${Icon('edit')}</button>
+          <button type="button" class="icon-btn danger" data-act="delete-record" data-id="${esc(rec.id)}" title="Delete visit" aria-label="Delete visit">${Icon('trash')}</button>
+        </div>
+      </div>
+    </div>
+  </details>`;
+}
+
+/* ---------------- dashboard ---------------- */
+function memberCardHtml(m) {
+  const s = vitalSummary(m.id);
+  const wPoints = weightPoints(m.id).map(p => p.y);
+  const bmiN = s.bmi != null ? Math.round(s.bmi * 10) / 10 : null;
+  const bInfo = bmiInfo(m.id, s.bmi);
+  const bp = s.bpRec ? `${s.bpRec.systolic}/${s.bpRec.diastolic}` : null;
+  const repCount = allReports().filter(r => r.memberId === m.id).length;
+  return `<a class="card member-card" href="#/member/${esc(m.id)}" style="--mc:${m.color}">
+    <div class="mc-top">
+      ${avatarHtml(m)}
+      <div class="mc-id"><div class="mc-name">${esc(m.name)}</div><div class="mc-rel">${esc(m.relation || '')}</div></div>
+      <span class="mc-arrow">${Icon('chevRight')}</span>
+    </div>
+    <div class="mc-stats">
+      <div><span class="k">Weight</span><span class="v">${s.weight != null ? `${fmtNum(s.weight)} <small>kg</small>` : '—'}</span><span class="sub">${s.wRec ? esc(fmtDate(s.wRec.date)) : 'Not logged'}</span></div>
+      <div><span class="k">BMI</span><span class="v">${bmiN != null ? bmiN : '—'}</span><span class="sub"${bInfo && bmiN != null && bInfo.cl ? ` style="color:${bInfo.cl === 'good' ? 'var(--good)' : bInfo.cl === 'bad' ? 'var(--bad)' : 'var(--warn)'};font-weight:600"` : ''}>${bmiN != null ? esc(bInfo.label) : 'No data'}</span></div>
+      <div><span class="k">Blood pressure</span><span class="v">${bp || '—'}</span><span class="sub">${s.bpRec ? (s.bpRec.pulse != null && s.bpRec.pulse !== '' ? `Pulse ${esc(s.bpRec.pulse)}` : esc(fmtDate(s.bpRec.date))) : 'Not tracked'}</span></div>
+    </div>
+    <div class="mc-foot">
+      <span class="mc-spark">${sparkline(wPoints, m.color)}${wPoints.length >= 2 ? `<span class="muted small">${wPoints.length} readings</span>` : ''}</span>
+      <span class="mc-reports">${repCount} report${repCount === 1 ? '' : 's'}</span>
+    </div>
+  </a>`;
+}
+
+function weightTrendCard() {
+  const hidden = state.settings.hiddenSeries || [];
+  const seriesAll = MEMBERS.map(m => ({
+    id: m.id, name: m.name.split(' ')[0], fullName: m.name, color: m.color,
+    points: weightPoints(m.id).map(p => ({ x: p.x, y: p.y, note: p.note }))
+  })).filter(s => s.points.length > 0);
+  const empty = !seriesAll.length;
+  const visible = seriesAll.filter(s => !hidden.includes(s.id));
+  const legend = seriesAll.length ? `<div class="legend">${seriesAll.map(s => `<button type="button" class="legend-item${hidden.includes(s.id) ? ' off' : ''}" data-act="toggle-series" data-id="${esc(s.id)}" title="Show or hide ${esc(s.fullName)}"><span class="dot" style="background:${s.color}"></span>${esc(s.name)}</button>`).join('')}</div>` : '';
+  const body = empty
+    ? `<div class="chart-empty"><div class="ce-title">No weight readings yet</div><div class="ce-text">The reports contain lab results only — weight and vitals have to be entered. Add a reading and the family trend will appear here.</div><button type="button" class="btn primary" data-act="add-measurement">${Icon('plus')} Add measurement</button></div>`
+    : (visible.length
+      ? lineChart({ id: 'family_weight', series: visible, unit: 'kg', height: 270, label: 'Weight trend for the family', yTicks: 5, noteFn: (s, p) => p.note || '' })
+      : `<div class="empty-inline">All members are hidden — tap a name below to show them again.</div>`);
+  return `<section class="card">
+    <div class="card-head"><div><h3>Weight trend</h3><p class="muted small">Logged weights for everyone. Tap a name to show or hide that line.</p></div><button type="button" class="btn sm" data-act="add-measurement">${Icon('plus')} Add</button></div>
+    <div class="chart-wrap">${body}</div>
+    ${legend}
+  </section>`;
+}
+
+function familyCompareCard() {
+  let options = familyMetricOptions();
+  const none = !options.length;
+  let key = ui.familyMetric;
+  if (!none && !options.some(o => o.k === key)) { key = options[0].k; ui.familyMetric = key; }
+  const meta = !none ? CATALOGUE.get(key) : null;
+  const items = [];
+  if (!none) {
+    for (const m of MEMBERS) {
+      const got = latestLab(m.id, key);
+      if (!got || typeof got.lab.v !== 'number') continue;
+      items.push({ label: m.name.split(' ')[0], value: got.lab.v, display: labDisp(got.lab.v), unit: got.lab.u || '', flag: got.lab.f || '', color: m.color, date: got.rec.date });
+    }
+    items.sort((a, b) => b.value - a.value);
+  }
+  const latestDate = items.length ? items.map(i => i.date).sort().pop() : null;
+  return `<section class="card">
+    <div class="card-head">
+      <div><h3>Latest lab comparison</h3><p class="muted small">Most recent value for each family member · ${items.length ? 'latest test ' + esc(fmtDate(latestDate)) : 'no results'}</p></div>
+      ${none ? '' : `<select class="select" data-change="family-metric" aria-label="Choose lab test to compare">${options.map(o => `<option value="${esc(o.k)}"${o.k === key ? ' selected' : ''}>${esc(o.n)}</option>`).join('')}</select>`}
+    </div>
+    ${none || !items.length
+      ? `<div class="empty-inline">No numeric lab results available to compare.</div>`
+      : barListHtml(items.map(i => ({ label: i.label, value: i.value, display: i.display, unit: i.unit, flag: i.flag, color: i.color })))}
+    ${meta && meta.u ? `<p class="muted small" style="margin-top:10px">Values in ${esc(meta.u)}. Hover or check the original reports for reference ranges — ranges differ by lab and person.</p>` : ''}
+  </section>`;
+}
+
+function reportRowHtml(rep, showMember) {
+  const m = MEMBER_BY_ID[rep.memberId];
+  return `<div class="report-row">
+    ${pdfBadge()}
+    <div class="rr-main"><div class="rr-title">${esc(rep.title || 'Report')}</div><div class="rr-meta">${showMember && m ? esc(m.name) + ' · ' : ''}${fmtDate(rep.date)}${rep.referrer ? ' · ' + esc(rep.referrer) : ''}${rep.custom ? ' · uploaded' : ''}</div></div>
+    <div class="rr-meta">${esc(fmtDate(rep.date))}</div>
+    <button type="button" class="btn sm" data-act="view-report" data-id="${esc(rep.id)}">${Icon('external')} View</button>
+  </div>`;
+}
+
+function viewDashboard() {
+  const recs = allRecords();
+  const reps = allReports();
+  const watch = watchList();
+  const shown = watch.slice(0, 8);
+  const watchRows = shown.map(w => `<a class="alert-row" href="#/member/${esc(w.member.id)}">
+      ${flagPill(w.lab.f)}
+      <span style="display:inline-flex;align-items:center;gap:8px;flex:1;min-width:200px;flex-wrap:wrap">
+        ${memberMini(w.member)}
+        <span class="alert-main">${esc(w.lab.n)}<span class="alert-val">${esc(labDisp(w.lab.v))}${w.lab.u ? ' ' + esc(w.lab.u) : ''}</span>${w.lab.r ? `<span class="muted small"> · ref ${esc(w.lab.r)}</span>` : ''}</span>
+      </span>
+      <span class="alert-meta">${fmtDate(w.rec.date)}</span>
+    </a>`).join('');
+  const recent = reps.slice(0, 6);
+  return `<div class="page-head">
+    <div><h1>Family health overview</h1><p class="sub">${MEMBERS.length} family members · ${recs.length} visit records · ${reps.length} reports · stored offline in this browser</p></div>
+  </div>
+  <section class="card alerts">
+    <div class="card-head">
+      <div><h3>Results to watch</h3><p class="muted small">Latest out-of-range or borderline values from each person's most recent labs.</p></div>
+      ${watch.length ? `<a class="link-more" href="#/records" data-act="show-flagged">View all ${watch.length} flagged</a>` : ''}
+    </div>
+    ${watch.length ? `<div class="alert-list">${watchRows}</div>${watch.length > shown.length ? `<p class="muted small" style="padding:8px 8px 0">+ ${watch.length - shown.length} more not shown — <a href="#/records" data-act="show-flagged">open Lab Records</a>.</p>` : ''}` : `<div class="empty-inline">No flagged lab results found in the latest visits.</div>`}
+  </section>
+
+  <div class="section-head"><h2>Family members</h2><a class="link-more" href="#/members">All profiles</a></div>
+  <div class="member-grid">${MEMBERS.map(memberCardHtml).join('')}</div>
+
+  <div class="grid-2">
+    ${weightTrendCard()}
+    ${familyCompareCard()}
+  </div>
+
+  <section class="card section-gap">
+    <div class="card-head"><div><h3>Recent reports</h3><p class="muted small">Newest lab reports across the family.</p></div><a class="link-more" href="#/reports">All reports</a></div>
+    ${recent.length ? `<div class="report-rows">${recent.map(r => reportRowHtml(r, true)).join('')}</div>` : `<div class="empty-inline">No reports yet. <button type="button" class="btn sm" data-act="open-upload">Upload a report</button></div>`}
+  </section>`;
+}
+
+/* ---------------- members overview ---------------- */
+function viewMembers() {
+  const reps = allReports();
+  const cards = MEMBERS.map(m => {
+    const s = vitalSummary(m.id);
+    const recs = recordsFor(m.id);
+    const visits = recs.filter(hasLabs).length;
+    const repCount = reps.filter(r => r.memberId === m.id).length;
+    const p = effProfile(m.id);
+    const age = ageFromDob(p.dob);
+    const tags = [];
+    if (m.role) tags.push(`<span class="tag">${esc(m.role === 'You' ? 'You' : m.role)}</span>`);
+    if (p.bloodGroup) tags.push(`<span class="tag">Blood group ${esc(p.bloodGroup)}</span>`);
+    if (age != null) tags.push(`<span class="tag">${age} years</span>`);
+    if (s.bmi != null) tags.push(`<span class="tag">BMI ${Math.round(s.bmi * 10) / 10} · ${esc(bmiInfo(m.id, s.bmi).label)}</span>`);
+    return `<section class="card" style="border-left:4px solid ${m.color}">
+      <div class="hero-main">
+        ${avatarHtml(m, 'xl')}
+        <div class="hero-id">
+          <h1 style="font-size:21px">${esc(m.name)}</h1>
+          <div class="muted">${esc(m.relation || '')}</div>
+          <div class="hero-tags">${tags.join('')}</div>
+          <div class="muted small" style="margin-top:6px">UHID: ${(m.uhid || []).map(u => `<code>${esc(u)}</code>`).join(' ') || '—'}</div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn primary" href="#/member/${esc(m.id)}">${Icon('heart')} Open profile</a>
+          <button type="button" class="btn" data-act="add-measurement" data-member="${esc(m.id)}">${Icon('plus')} Add measurement</button>
+        </div>
+      </div>
+      <div class="hero-extra">
+        <span><b>Visits</b>${visits}</span>
+        <span><b>Lab results</b>${recs.reduce((n, r) => n + (r.labs || []).length + (r.quals || []).length, 0)}</span>
+        <span><b>Reports</b>${repCount}</span>
+        <span><b>Weight</b>${s.weight != null ? fmtNum(s.weight) + ' kg' : '—'}</span>
+        <span><b>BP</b>${s.bpRec ? `${s.bpRec.systolic}/${s.bpRec.diastolic} mmHg` : '—'}</span>
+      </div>
+    </section>`;
+  }).join('');
+  return `<div class="page-head"><div><h1>Family members</h1><p class="sub">Profiles, visit counts and latest tracked values.</p></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px">${cards}</div>`;
+}
+
+/* ---------------- member detail ---------------- */
+function bpStatus(rec) {
+  const sys = Number(rec.systolic), dia = Number(rec.diastolic);
+  if (!isFinite(sys) || !isFinite(dia)) return null;
+  if (sys < 90 || dia < 60) return { label: 'Low', cl: 'warn' };
+  if (sys < 120 && dia < 80) return { label: 'Normal', cl: 'good' };
+  if (sys < 140 && dia < 90) return { label: 'Slightly high', cl: 'warn' };
+  return { label: 'High', cl: 'bad' };
+}
+function humanFlag(f) {
+  const s = String(f || '').trim().toLowerCase();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+function memberSummary(m) {
+  const mid = m.id, first = m.name.split(' ')[0];
+  const s = vitalSummary(mid);
+  const bmiN = s.bmi != null && isFinite(s.bmi) ? Math.round(s.bmi * 10) / 10 : null;
+  const bInfo = bmiInfo(mid, s.bmi);
+  const bp = s.bpRec ? bpStatus(s.bpRec) : null;
+  const chol = latestLab(mid, 'total_cholesterol');
+  const sugar = latestLab(mid, 'glucose') || latestLab(mid, 'hba1c');
+  const flags = watchList().filter(w => w.member.id === mid);
+  const tiles = [], good = [], watch = [];
+  if (bmiN != null && bInfo) {
+    tiles.push({ k: 'BMI', v: String(bmiN), label: bInfo.label, cl: bInfo.cl || 'neutral' });
+    if (bInfo.cl === 'good') good.push(`BMI is in the healthy range (${bmiN})`);
+    else if (bInfo.cl === 'warn' || bInfo.cl === 'bad') watch.push(`BMI is ${bInfo.label.toLowerCase()} (${bmiN})`);
+  } else tiles.push({ k: 'BMI', v: '—', label: 'Needs weight + height', cl: 'neutral' });
+  if (s.bpRec && bp) {
+    const v = `${s.bpRec.systolic}/${s.bpRec.diastolic}`;
+    tiles.push({ k: 'Blood pressure', v, label: bp.label, cl: bp.cl });
+    if (bp.cl === 'good') good.push(`blood pressure is normal (${v})`);
+    else watch.push(`blood pressure is ${bp.label.toLowerCase()} (${v})`);
+  } else tiles.push({ k: 'Blood pressure', v: '—', label: 'Not logged', cl: 'neutral' });
+  if (chol) {
+    const cl = flagClass(chol.lab.f) || '';
+    const unit = chol.lab.u || 'mg/dL';
+    tiles.push({ k: 'Cholesterol', v: `${labDisp(chol.lab.v)} ${unit}`.trim(), label: humanFlag(chol.lab.f) || 'Recorded', cl: cl || 'neutral' });
+    if (cl === 'good') good.push(`cholesterol is ${(chol.lab.f || 'in range').toLowerCase()} (${labDisp(chol.lab.v)} ${unit})`);
+    else if (cl === 'warn' || cl === 'bad') watch.push(`cholesterol is ${(chol.lab.f || '').toLowerCase()} (${labDisp(chol.lab.v)} ${unit})`);
+  } else tiles.push({ k: 'Cholesterol', v: '—', label: 'No reading', cl: 'neutral' });
+  if (sugar) {
+    const cl = flagClass(sugar.lab.f) || '';
+    const unit = sugar.lab.u || (sugar.lab.k === 'hba1c' ? '%' : 'mg/dL');
+    const sugarName = sugar.lab.k === 'hba1c' ? 'HbA1c' : 'Blood sugar';
+    tiles.push({ k: sugarName, v: `${labDisp(sugar.lab.v)} ${unit}`.trim(), label: humanFlag(sugar.lab.f) || 'Recorded', cl: cl || 'neutral' });
+    if (cl === 'good') good.push(`${sugarName.toLowerCase()} is ${(sugar.lab.f || 'in range').toLowerCase()} (${labDisp(sugar.lab.v)} ${unit})`);
+    else if (cl === 'warn' || cl === 'bad') watch.push(`${sugarName.toLowerCase()} is ${(sugar.lab.f || '').toLowerCase()} (${labDisp(sugar.lab.v)} ${unit})`);
+  } else tiles.push({ k: 'Blood sugar', v: '—', label: 'No reading', cl: 'neutral' });
+  if (flags.length) {
+    const bad = flags.some(w => w.cl === 'bad');
+    const names = flags.slice(0, 3).map(w => w.lab.n).join(', ') + (flags.length > 3 ? ` and ${flags.length - 3} more` : '');
+    tiles.push({ k: 'Lab flags', v: `${flags.length} flagged`, label: names, cl: bad ? 'bad' : 'warn' });
+    watch.push(`the latest result${flags.length === 1 ? '' : 's'} for ${flags.length} lab test${flags.length === 1 ? '' : 's'} ${flags.length === 1 ? 'is' : 'are'} flagged (${names})`);
+  } else {
+    tiles.push({ k: 'Lab flags', v: 'None', label: 'Latest per test', cl: 'good' });
+    good.push('no lab results are currently flagged');
+  }
+  const parts = [];
+  if (good.length) parts.push(`Looking good: ${good.join('; ')}.`);
+  if (watch.length) parts.push(`Worth watching: ${watch.join('; ')}.`);
+  if (!parts.length) parts.push(`${first} has no recorded numbers yet — log a measurement or lab result to start the summary.`);
+  const worst = tiles.some(t => t.cl === 'bad') ? 'bad' : tiles.some(t => t.cl === 'warn') ? 'warn' : tiles.some(t => t.cl === 'good') ? 'good' : '';
+  const overall = worst === 'bad' ? { label: 'Worth reviewing', cl: 'warn' } : worst === 'warn' ? { label: 'Some things to watch', cl: 'warn' } : worst === 'good' ? { label: 'Mostly on track', cl: 'good' } : { label: 'No data yet', cl: 'neutral' };
+  return { first, tiles, lead: parts.join(' '), overall };
+}
+function healthSummaryCard(m) {
+  const sum = memberSummary(m);
+  const childBmi = !ADULT_IDS.has(m.id) && sum.tiles.some(t => t.k === 'BMI' && t.v !== '—');
+  return `<section class="card section-gap health-summary">
+    <div class="card-head">
+      <div><h3>Health summary</h3><p class="muted small">A quick look at ${esc(sum.first)}'s latest numbers. General information only — not a diagnosis.</p></div>
+      <span class="pill ${sum.overall.cl}">${esc(sum.overall.label)}</span>
+    </div>
+    <p class="hs-lead">${esc(sum.lead)}</p>
+    <div class="hs-tiles">${sum.tiles.map(t => `<div class="hs-tile ${t.cl}"><span class="hs-k">${esc(t.k)}</span><b class="hs-v">${esc(t.v)}</b><span class="hs-s">${esc(t.label)}</span></div>`).join('')}</div>
+    ${childBmi ? '<p class="muted small hs-note">BMI for growing children is checked differently from adults — ask a paediatrician about a healthy range.</p>' : ''}
+  </section>`;
+}
+function healthyBarHtml(m) {
+  const mid = m.id, first = m.name.split(' ')[0];
+  const s = vitalSummary(mid);
+  const bInfo = bmiInfo(mid, s.bmi);
+  const bp = s.bpRec ? bpStatus(s.bpRec) : null;
+  const cholTests = ['total_cholesterol', 'ldl', 'hdl', 'triglycerides', 'non_hdl', 'vldl'].map(k => latestLab(mid, k)).filter(Boolean);
+  const sugarTests = ['glucose', 'hba1c'].map(k => latestLab(mid, k)).filter(Boolean);
+  const flags = watchList().filter(w => w.member.id === mid);
+  const flagged = tests => tests.some(x => { const cl = flagClass(x.lab.f); return cl === 'warn' || cl === 'bad'; });
+  const tips = [];
+  if (flagged(sugarTests)) tips.push('Cut down sugary drinks and sweets, take a 15–30 minute walk after meals, and recheck blood sugar or HbA1c as advised.');
+  if (flagged(cholTests)) tips.push('Eat more vegetables, fruit, oats and whole grains; use less oil and limit fried and fatty foods.');
+  if (bp && bp.cl !== 'good') tips.push('Reduce salt and processed food, and check blood pressure again after resting for five minutes.');
+  if (ADULT_IDS.has(mid) && bInfo) {
+    if (bInfo.label === 'Overweight' || bInfo.label === 'Obese') tips.push('For a healthy weight, fill half the plate with vegetables and stay active for 30 minutes most days.');
+    else if (bInfo.label === 'Underweight') tips.push('Add protein-rich foods like eggs, milk, lentils and fish, and ask a doctor about healthy weight gain.');
+  } else if (!ADULT_IDS.has(mid) && s.wRec) {
+    tips.push('Growing children need about 60 minutes of active play a day, plenty of sleep and fewer sugary snacks.');
+  }
+  if (flags.some(w => w.lab.k === 'vitamin_d')) tips.push('Ask a doctor about a vitamin D supplement and safe sunlight exposure.');
+  if (!tips.length) {
+    if (flags.length) tips.push('Some lab results are flagged — ask a doctor whether the test should be repeated or needs follow-up.');
+    else tips.push(recordsFor(mid).length
+      ? `Keep up the good work — ${first}'s latest tracked numbers are in the healthy range.`
+      : 'Log a weight, blood pressure or lab result to get tips matched to the numbers.');
+  }
+  const shown = tips.slice(0, 4);
+  const habits = ['More vegetables & fruit', 'Water instead of sweet drinks', 'Active every day', ADULT_IDS.has(mid) ? 'Sleep 7–9 hours' : 'Sleep 8–10 hours', 'No tobacco or betel', 'Check-ups as advised'];
+  return `<section class="healthy-bar section-gap" aria-label="How to stay healthy">
+    <div class="hb-head">
+      <span class="hb-icon">${Icon('heart')}</span>
+      <div><h3>How to stay healthy</h3><p>Simple tips for ${esc(first)} based on the latest logged numbers — general guidance, not medical advice.</p></div>
+    </div>
+    <div class="hb-tips">${shown.map(t => `<div class="hb-tip"><span class="hb-check">${Icon('check')}</span><span>${esc(t)}</span></div>`).join('')}</div>
+    <div class="hb-habits">${habits.map(h => `<span class="hb-habit">${esc(h)}</span>`).join('')}</div>
+  </section>`;
+}
+function vitalChartCard(m) {
+  const mid = m.id;
+  const avail = [];
+  const wp = weightPoints(mid), bp = bpPoints(mid);
+  if (wp.length) avail.push({ id: 'weight', label: 'Weight' });
+  if (wp.length && bmiPoints(mid).length) avail.push({ id: 'bmi', label: 'BMI' });
+  if (bp.length) avail.push({ id: 'bp', label: 'Blood pressure' });
+  if (simplePoints(mid, 'pulse').length) avail.push({ id: 'pulse', label: 'Pulse' });
+  if (simplePoints(mid, 'spo2').length) avail.push({ id: 'spo2', label: 'SpO₂' });
+  if (simplePoints(mid, 'tempC').length) avail.push({ id: 'temp', label: 'Temperature' });
+  const head = `<div class="card-head"><div><h3>Vitals trend</h3><p class="muted small">Measurements you log for ${esc(m.name.split(' ')[0])}. Hover or tap a point for details.</p></div><button type="button" class="btn sm" data-act="add-measurement" data-member="${esc(mid)}">${Icon('plus')} Add</button></div>`;
+  if (!avail.length) {
+    return `<section class="card section-gap">${head}<div class="chart-empty"><div class="ce-title">No vitals logged yet</div><div class="ce-text">Weight, BMI, blood pressure, pulse, SpO₂ and temperature live here — enter them at home to see trends over time.</div><button type="button" class="btn primary" data-act="add-measurement" data-member="${esc(mid)}">${Icon('plus')} Add first measurement</button></div></section>`;
+  }
+  let tab = ui.vitalTab[mid];
+  if (!avail.some(a => a.id === tab)) { tab = avail[0].id; ui.vitalTab[mid] = tab; }
+  const tabs = `<div class="chip-row" role="tablist">${avail.map(a => `<button type="button" class="chip${a.id === tab ? ' active' : ''}" data-act="vital-tab" data-tab="${a.id}" data-member="${esc(mid)}">${esc(a.label)}</button>`).join('')}</div>`;
+  let chart = '', legend = '', extra = '';
+  if (tab === 'weight') {
+    chart = lineChart({ id: `vital_${mid}_weight`, series: [{ name: 'Weight', color: m.color, points: wp }], unit: 'kg', height: 250, label: 'Weight trend', yTicks: 5 });
+  } else if (tab === 'bmi') {
+    const adult = ADULT_IDS.has(mid);
+    const bandSet = adult ? [
+      { from: 15, to: 18.5, color: '#f59e0b', label: 'Underweight' },
+      { from: 18.5, to: 25, color: '#10b981', label: 'Healthy' },
+      { from: 25, to: 30, color: '#f59e0b', label: 'Overweight' },
+      { from: 30, to: 40, color: '#ef4444', label: 'Obese' }
+    ] : [];
+    chart = lineChart({ id: `vital_${mid}_bmi`, series: [{ name: 'BMI', color: m.color, points: bmiPoints(mid) }], height: 250, label: 'BMI trend', yTicks: 5, floor: adult ? 15 : null, ceil: adult ? 40 : null, bands: bandSet, noteFn: (s, p) => p.note || '' });
+    if (!adult) extra = 'BMI bands are not shown for children — BMI is interpreted differently while growing. Ask a paediatrician what range is healthy.';
+  } else if (tab === 'bp') {
+    chart = lineChart({
+      id: `vital_${mid}_bp`, unit: 'mmHg', height: 250, label: 'Blood pressure trend', yTicks: 4,
+      series: [
+        { name: 'Systolic', color: '#dc2626', points: bp.map(p => ({ x: p.x, y: p.y, note: p.pulse ? `Pulse ${p.pulse} bpm` : '' })) },
+        { name: 'Diastolic', color: '#2563eb', points: bp.map(p => ({ x: p.x, y: p.y2 })) }
+      ]
+    });
+    legend = `<div class="legend"><span class="legend-item"><span class="dot" style="background:#dc2626"></span>Systolic</span><span class="legend-item"><span class="dot" style="background:#2563eb"></span>Diastolic</span></div>`;
+  } else if (tab === 'pulse') {
+    chart = lineChart({ id: `vital_${mid}_pulse`, series: [{ name: 'Pulse', color: '#e11d48', points: simplePoints(mid, 'pulse') }], unit: 'bpm', height: 250, label: 'Pulse trend' });
+  } else if (tab === 'spo2') {
+    chart = lineChart({ id: `vital_${mid}_spo2`, series: [{ name: 'SpO₂', color: '#0284c7', points: simplePoints(mid, 'spo2') }], unit: '%', height: 250, label: 'Oxygen saturation trend' });
+  } else if (tab === 'temp') {
+    chart = lineChart({ id: `vital_${mid}_temp`, series: [{ name: 'Temperature', color: '#d97706', points: simplePoints(mid, 'tempC') }], unit: '°C', height: 250, label: 'Temperature trend' });
+  }
+  return `<section class="card section-gap">${head}${tabs}${chart}${legend}${extra ? `<p class="muted small" style="margin-top:8px">${esc(extra)}</p>` : ''}</section>`;
+}
+
+/* ---------------- health areas (cholesterol, sugar, kidney, liver…) ---------------- */
+const SHORT_LAB_NAMES = {
+  total_cholesterol: 'Total cholesterol', hdl: 'HDL', ldl: 'LDL', triglycerides: 'Triglycerides', vldl: 'VLDL', non_hdl: 'Non-HDL',
+  tc_hdl_ratio: 'Total chol / HDL ratio', tg_hdl_ratio: 'TG / HDL ratio', lpa: 'Lipoprotein(a)',
+  glucose: 'Fasting glucose', hba1c: 'HbA1c',
+  creatinine: 'Creatinine', egfr: 'eGFR', sodium: 'Sodium', potassium: 'Potassium', chloride: 'Chloride',
+  alt: 'ALT (SGPT)', ast: 'AST (SGOT)', alp: 'ALP', ggt: 'GGT',
+  total_bilirubin: 'Total bilirubin', direct_bilirubin: 'Direct bilirubin', indirect_bilirubin: 'Indirect bilirubin',
+  total_protein: 'Total protein', albumin: 'Albumin', globulin: 'Globulin', ag_ratio: 'A/G ratio',
+  hemoglobin: 'Haemoglobin', wbc: 'WBC', platelets: 'Platelets', hct: 'Haematocrit (HCT)', rbc: 'RBC', mcv: 'MCV', mch: 'MCH', mchc: 'MCHC',
+  rdw: 'RDW-CV', mpv: 'MPV', neutrophils: 'Neutrophils', lymphocytes: 'Lymphocytes', eosinophils: 'Eosinophils', monocytes: 'Monocytes', basophils: 'Basophils',
+  tsh: 'TSH', vitamin_d: 'Vitamin D', ionized_calcium: 'Ionized calcium',
+  crp: 'CRP', hscrp: 'hs-CRP', esr: 'ESR', pt: 'Prothrombin time', inr: 'INR', pt_ratio: 'PT ratio', pt_control: 'PT control'
+};
+function shortLabName(k, fallback) { return SHORT_LAB_NAMES[k] || fallback || k; }
+
+const HEALTH_PANELS = [
+  { id: 'lipids', short: 'Cholesterol', title: 'Cholesterol & lipids', sub: 'Total cholesterol, LDL, HDL, triglycerides and related heart-health markers.',
+    metrics: ['total_cholesterol', 'ldl', 'hdl', 'triglycerides', 'non_hdl', 'vldl', 'tc_hdl_ratio', 'tg_hdl_ratio', 'lpa'],
+    primary: ['total_cholesterol', 'ldl', 'hdl', 'triglycerides'] },
+  { id: 'sugar', short: 'Blood sugar', title: 'Blood sugar', sub: 'Fasting plasma glucose and HbA1c (average sugar over recent months).',
+    metrics: ['glucose', 'hba1c'],
+    primary: ['glucose', 'hba1c'] },
+  { id: 'kidney', short: 'Kidney', title: 'Kidney function & electrolytes', sub: 'Creatinine, eGFR and the main blood electrolytes.',
+    metrics: ['creatinine', 'egfr', 'sodium', 'potassium', 'chloride'],
+    primary: ['creatinine', 'egfr'] },
+  { id: 'liver', short: 'Liver', title: 'Liver & proteins', sub: 'Liver enzymes, bilirubin and serum proteins.',
+    metrics: ['alt', 'ast', 'alp', 'ggt', 'total_bilirubin', 'direct_bilirubin', 'indirect_bilirubin', 'total_protein', 'albumin', 'globulin', 'ag_ratio'],
+    primary: ['alt', 'ast', 'alp', 'ggt'] },
+  { id: 'blood', short: 'Blood count', title: 'Blood count', sub: 'Haemoglobin, white cells, platelets and red-cell indices.',
+    metrics: ['hemoglobin', 'wbc', 'platelets', 'hct', 'rbc', 'mcv', 'mch', 'mchc', 'rdw', 'mpv', 'neutrophils', 'lymphocytes', 'eosinophils', 'monocytes', 'basophils'],
+    primary: ['hemoglobin', 'wbc', 'platelets'] },
+  { id: 'thyroid', short: 'Thyroid', title: 'Thyroid', sub: 'Thyroid-stimulating hormone (TSH).',
+    metrics: ['tsh'],
+    primary: ['tsh'] },
+  { id: 'vitamins', short: 'Vitamins', title: 'Vitamins & minerals', sub: 'Vitamin D and ionized calcium.',
+    metrics: ['vitamin_d', 'ionized_calcium'],
+    primary: ['vitamin_d', 'ionized_calcium'] },
+  { id: 'inflammation', short: 'Inflammation', title: 'Inflammation & clotting', sub: 'CRP, ESR, lipoprotein(a) and clotting tests (PT / INR).',
+    metrics: ['esr', 'crp', 'hscrp', 'lpa', 'pt', 'inr', 'pt_ratio', 'pt_control'],
+    primary: ['esr', 'crp', 'hscrp', 'lpa', 'inr', 'pt'] }
+];
+
+function memberHealthPanels(mid) {
+  const out = [];
+  for (const panel of HEALTH_PANELS) {
+    const items = [];
+    for (const k of panel.metrics) {
+      const meta = CATALOGUE.get(k);
+      if (!meta) continue;
+      const series = labSeries(mid, k);
+      if (!series.length) continue;
+      items.push({ k, meta, series, last: series[series.length - 1], count: series.length });
+    }
+    if (items.length) out.push({ panel, items });
+  }
+  return out;
+}
+
+function healthPanelCard(m) {
+  const mid = m.id;
+  const first = m.name.split(' ')[0];
+  const sections = memberHealthPanels(mid);
+  if (!sections.length) {
+    return `<section class="card section-gap">
+      <div class="card-head"><div><h3>Labs by health area</h3><p class="muted small">Cholesterol, blood sugar, kidney, liver and more.</p></div></div>
+      <div class="empty-inline">No numeric lab results recorded for ${esc(first)} yet.</div></section>`;
+  }
+  let panelId = ui.healthPanel[mid];
+  if (!sections.some(s => s.panel.id === panelId)) { panelId = sections[0].panel.id; ui.healthPanel[mid] = panelId; }
+  const sec = sections.find(s => s.panel.id === panelId);
+  const panel = sec.panel;
+  const items = sec.items;
+  const store = ui.healthMetric[mid] || (ui.healthMetric[mid] = {});
+  let mk = store[panel.id];
+  if (!items.some(i => i.k === mk)) {
+    mk = panel.primary.find(pk => items.some(i => i.k === pk)) || items[0].k;
+    store[panel.id] = mk;
+  }
+  const item = items.find(i => i.k === mk);
+  const meta = item.meta;
+  const latest = latestLab(mid, mk);
+  const latestLabObj = latest ? latest.lab : null;
+  const panelLatest = items.map(i => i.last.x).sort().pop();
+
+  const catChips = `<div class="chip-row" role="tablist" aria-label="Health areas">${sections.map(s =>
+    `<button type="button" role="tab" aria-selected="${s.panel.id === panel.id}" class="chip${s.panel.id === panel.id ? ' active' : ''}" data-act="health-panel" data-panel="${esc(s.panel.id)}" data-member="${esc(mid)}">${esc(s.panel.short)} <span>${s.items.length}</span></button>`).join('')}</div>`;
+
+  const metricChips = `<div class="chip-row marker-chips" aria-label="Tests in this area">${items.map(i => {
+    const cl = flagClass(i.last.flag);
+    return `<button type="button" class="chip marker-chip${i.k === mk ? ' active' : ''}" data-act="health-metric" data-metric="${esc(i.k)}" data-panel="${esc(panel.id)}" data-member="${esc(mid)}" title="${esc(i.meta.n)}${i.last.flag ? ' — ' + esc(i.last.flag) : ''}">${esc(shortLabName(i.k, i.meta.n))} <b>${esc(labDisp(i.last.y))}</b>${i.meta.u ? ` <span class="unit">${esc(i.meta.u)}</span>` : ''}<span class="flag-dot ${cl}" aria-hidden="true"></span></button>`;
+  }).join('')}</div>`;
+
+  const refBits = [];
+  if (latestLabObj && latestLabObj.r) refBits.push(`ref ${esc(latestLabObj.r)}`);
+  if (latestLabObj && latestLabObj.note) refBits.push(esc(latestLabObj.note));
+  refBits.push(`${item.count} result${item.count === 1 ? '' : 's'}`);
+  refBits.push(fmtDate(item.last.x));
+  const summary = `<div class="lab-summary"><span>${esc(meta.n)} — latest</span> <b>${esc(labDisp(item.last.y))}</b>${meta.u ? ` ${esc(meta.u)}` : ''} ${flagPill(item.last.flag)} <span class="muted small">${refBits.join(' · ')}</span></div>`;
+
+  const chart = lineChart({
+    id: `health_${mid}_${mk}`, series: [{ name: shortLabName(mk, meta.n), color: m.color, points: item.series }],
+    unit: meta.u, height: 240, label: `${meta.n} trend`, noteFn: (s, p) => p.note || ''
+  });
+  const hint = item.count === 1 ? `<p class="muted small" style="margin-top:8px">Only one result so far — the chart will grow as more visits are added.</p>` : '';
+
+  return `<section class="card section-gap">
+    <div class="card-head">
+      <div><h3>${esc(panel.title)}</h3><p class="muted small">${esc(panel.sub)}</p></div>
+      <span class="muted small">Latest in this area: ${esc(fmtDate(panelLatest))}</span>
+    </div>
+    ${catChips}
+    ${metricChips}
+    ${summary}
+    ${chart}
+    ${hint}
+    <p class="muted small" style="margin-top:8px">Pick another test chip to chart it. Dots and colours show the flags printed on the reports.</p>
+  </section>`;
+}
+
+
+function measurementsTable(m) {
+  const mid = m.id;
+  const rows = recordsDesc(mid).filter(hasVitals);
+  const head = `<div class="card-head"><div><h3>Measurements</h3><p class="muted small">Home vitals, cholesterol, blood sugar, notes and allergies you have entered for ${esc(m.name.split(' ')[0])}.</p></div><button type="button" class="btn sm" data-act="add-measurement" data-member="${esc(mid)}">${Icon('plus')} Add measurement</button></div>`;
+  if (!rows.length) {
+    return `<section class="card section-gap">${head}<div class="empty-inline">Nothing logged yet. Use “Add measurement” to record weight, blood pressure, pulse, cholesterol, sugar, allergies or a note.</div></section>`;
+  }
+  const body = rows.map(r => {
+    const bmi = r.weightKg != null && r.weightKg !== '' ? bmiVal(Number(r.weightKg), effectiveHeight(mid, r)) : null;
+    const bp = hasBp(r) ? `${r.systolic}/${r.diastolic}` : '—';
+    return `<tr>
+      <td><b>${fmtDate(r.date)}</b>${hasLabs(r) ? '<div class="abs">visit record</div>' : ''}${r.reason ? `<div class="abs">Reason: ${esc(r.reason)}</div>` : ''}</td>
+      <td class="num">${r.weightKg != null && r.weightKg !== '' ? fmtNum(r.weightKg) + ' kg' : '—'}</td>
+      <td class="num">${bmi != null ? Math.round(bmi * 10) / 10 : '—'}</td>
+      <td class="num">${bp}</td>
+      <td class="num">${r.pulse != null && r.pulse !== '' ? fmtNum(r.pulse) : '—'}</td>
+      <td class="num">${r.spo2 != null && r.spo2 !== '' ? fmtNum(r.spo2) + '%' : '—'}</td>
+      <td class="num">${r.tempC != null && r.tempC !== '' ? fmtNum(r.tempC) + ' °C' : '—'}</td>
+      <td class="num">${r.total_cholesterol != null && r.total_cholesterol !== '' ? `<b>${fmtNum(r.total_cholesterol)}</b> <span class="flag-dot ${flagClass(manualLabFlag('total_cholesterol', r.total_cholesterol))}" title="${esc(manualLabFlag('total_cholesterol', r.total_cholesterol))}" aria-hidden="true"></span>` : '—'}</td>
+      <td class="num">${r.glucose != null && r.glucose !== '' ? `<b>${fmtNum(r.glucose)}</b> <span class="flag-dot ${flagClass(manualLabFlag('glucose', r.glucose))}" title="${esc(manualLabFlag('glucose', r.glucose))}" aria-hidden="true"></span>` : '—'}</td>
+      <td class="notes-cell">${r.notes ? esc(r.notes) : '—'}</td>
+      <td class="row-actions">
+        <button type="button" class="icon-btn" data-act="edit-measurement" data-id="${esc(r.id)}" title="Edit measurement or visit details" aria-label="Edit measurement">${Icon('edit')}</button>
+        <button type="button" class="icon-btn danger" data-act="delete-record" data-id="${esc(r.id)}" title="Delete" aria-label="Delete measurement">${Icon('trash')}</button>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<section class="card section-gap">${head}<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Date</th><th class="num">Weight</th><th class="num">BMI</th><th class="num">BP</th><th class="num">Pulse</th><th class="num">SpO₂</th><th class="num">Temp</th><th class="num">Cholest. <small>(mg/dL)</small></th><th class="num">Sugar <small>(mg/dL)</small></th><th>Notes</th><th></th></tr></thead>
+    <tbody>${body}</tbody></table></div></section>`;
+}
+
+function healthInfoCard(m) {
+  const mid = m.id;
+  const p = effProfile(mid);
+  const first = m.name.split(' ')[0];
+  const block = (title, items, cls, emptyText) => `<div class="hi-block"><h4>${title}</h4>${items.length ? `<div class="hi-tags">${items.map(x => `<span class="pill ${cls}">${esc(x)}</span>`).join('')}</div>` : `<span class="muted small">${emptyText}</span>`}</div>`;
+  return `<section class="card section-gap">
+    <div class="card-head"><div><h3>Allergies, sicknesses &amp; medicines</h3><p class="muted small">Health details recorded for ${esc(first)}. Add or change them here or from “Add measurement”.</p></div><button type="button" class="btn sm" data-act="edit-profile" data-member="${esc(mid)}">${Icon('edit')} Edit health info</button></div>
+    <div class="hi-grid">
+      ${block('Allergies', p.allergies || [], 'bad', 'No allergies recorded')}
+      ${block('Sicknesses / conditions', p.conditions || [], 'warn', 'No sicknesses recorded')}
+      ${block('Medicines', p.medications || [], 'neutral', 'No medicines recorded')}
+    </div>
+  </section>`;
+}
+
+function viewMember(mid) {
+  const m = MEMBER_BY_ID[mid];
+  const p = effProfile(mid);
+  const recs = recordsDesc(mid);
+  const reps = allReports().filter(r => r.memberId === mid);
+  const visits = recs.filter(hasLabs);
+  const labTotal = recs.reduce((n, r) => n + (r.labs || []).length + (r.quals || []).length, 0);
+  const s = vitalSummary(mid);
+  const age = ageFromDob(p.dob);
+  const bmiN = s.bmi != null ? Math.round(s.bmi * 10) / 10 : null;
+  const tags = [];
+  tags.push(`<span class="tag">${esc(m.relation || 'Family')}</span>`);
+  if (m.role) tags.push(`<span class="tag">${esc(m.role === 'You' ? 'You' : m.role)}</span>`);
+  tags.push(`<span class="tag">${m.sex === 'F' ? 'Female' : 'Male'}</span>`);
+  if (age != null) tags.push(`<span class="tag">${age} years</span>`);
+  if (p.bloodGroup) tags.push(`<span class="tag">Blood group ${esc(p.bloodGroup)}</span>`);
+  const extras = [];
+  if (p.dob) extras.push(`<span><b>Date of birth</b>${fmtDate(p.dob)}${age != null ? ` (${age} y)` : ''}</span>`);
+  if (p.heightCm) extras.push(`<span><b>Height</b>${esc(p.heightCm)} cm</span>`);
+  if (p.notes) extras.push(`<span><b>Notes</b>${esc(p.notes)}</span>`);
+
+  const weightSub = s.wRec ? fmtDate(s.wRec.date) : 'No weight logged';
+  const bmiSub = bmiN != null ? bmiText(mid, s.bmi) : 'Needs weight + height';
+  const bpSub = s.bpRec ? `${fmtDate(s.bpRec.date)}${s.bpRec.pulse != null && s.bpRec.pulse !== '' ? ' · pulse ' + esc(s.bpRec.pulse) : ''}` : 'Not tracked yet';
+  const cholLatest = latestLab(mid, 'total_cholesterol');
+  const sugarLatest = latestLab(mid, 'glucose');
+  const statSub = (o) => o ? `${esc(o.lab.f || '')}${o.lab.f ? ' · ' : ''}${fmtDate(o.rec.date)}${o.lab.note === 'Home reading' ? ' · home' : ''}` : 'Not recorded yet';
+
+  return `<div class="crumbs"><a href="#/members">&larr; Family members</a></div>
+  <section class="card hero" style="--mc:${m.color}">
+    <div class="hero-main">
+      ${avatarHtml(m, 'xl')}
+      <div class="hero-id">
+        <h1>${esc(m.name)}</h1>
+        <div class="hero-tags">${tags.join('')}</div>
+        <div class="hero-uhid muted small">UHID: ${(m.uhid || []).map(u => `<code>${esc(u)}</code>`).join(' ') || '—'}</div>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn primary" data-act="add-measurement" data-member="${esc(mid)}">${Icon('plus')} Add measurement</button>
+        <button type="button" class="btn" data-act="edit-profile" data-member="${esc(mid)}">${Icon('edit')} Edit profile</button>
+      </div>
+    </div>
+    ${extras.length ? `<div class="hero-extra">${extras.join('')}</div>` : ''}
+  </section>
+
+  <div class="stat-grid six">
+    <div class="card stat"><span class="stat-k">Latest weight</span><span class="stat-v">${s.weight != null ? `${fmtNum(s.weight)} <small>kg</small>` : '—'}</span><span class="stat-s">${weightSub}</span></div>
+    <div class="card stat"><span class="stat-k">BMI</span><span class="stat-v">${bmiN != null ? bmiN : '—'}</span><span class="stat-s">${bmiSub}</span></div>
+    <div class="card stat"><span class="stat-k">Blood pressure</span><span class="stat-v">${s.bpRec ? `${esc(s.bpRec.systolic)}/${esc(s.bpRec.diastolic)} <small>mmHg</small>` : '—'}</span><span class="stat-s">${bpSub}</span></div>
+    <div class="card stat"><span class="stat-k">Cholesterol</span><span class="stat-v">${cholLatest ? `${esc(labDisp(cholLatest.lab.v))} <small>mg/dL</small>` : '—'}</span><span class="stat-s">${statSub(cholLatest)}</span></div>
+    <div class="card stat"><span class="stat-k">Blood sugar</span><span class="stat-v">${sugarLatest ? `${esc(labDisp(sugarLatest.lab.v))} <small>mg/dL</small>` : '—'}</span><span class="stat-s">${statSub(sugarLatest)}</span></div>
+    <div class="card stat"><span class="stat-k">Lab results</span><span class="stat-v">${labTotal}</span><span class="stat-s">${visits.length} visit${visits.length === 1 ? '' : 's'} · ${reps.length} report${reps.length === 1 ? '' : 's'}</span></div>
+  </div>
+
+  ${healthSummaryCard(m)}
+  ${healthyBarHtml(m)}
+  ${vitalChartCard(m)}
+  ${measurementsTable(m)}
+  ${healthInfoCard(m)}
+
+  <div class="section-head"><h2>Labs by health area</h2><span class="muted small">Cholesterol, blood sugar, kidney, liver &amp; more</span></div>
+  ${healthPanelCard(m)}
+
+  <div class="section-head"><h2>Lab visits</h2><span class="muted small">${visits.length} visit${visits.length === 1 ? '' : 's'} · ${labTotal} results</span></div>
+  <div class="visit-list">${visits.length
+    ? visits.map((r, i) => visitHtml(r, i === 0)).join('')
+    : `<div class="empty-box"><div class="eb-title">No lab visits yet</div>No lab reports have been extracted for ${esc(m.name.split(' ')[0])}. <button type="button" class="btn sm" data-act="open-upload">Upload a report</button></div>`}</div>`;
+}
+
+/* ===== 05-views2.js ===== */
+'use strict';
+
+/* ---------------- Lab records (flat searchable list) ---------------- */
+function flatLabRows() {
+  const rows = [];
+  const recs = allRecords().reverse();
+  for (const r of recs) {
+    const m = MEMBER_BY_ID[r.memberId];
+    if (!m) continue;
+    (r.labs || []).forEach((l, i) => {
+      rows.push({
+        type: 'lab', rec: r, member: m, date: r.date, name: l.n, value: labDisp(l.v),
+        unit: l.u || '', ref: l.r || '', note: l.note || '', flag: l.f || '', cl: flagClass(l.f), k: l.k, sort: i
+      });
+    });
+    (r.quals || []).forEach(q => {
+      const ucl = urineFlag(q.k, q.v);
+      if (ucl !== 'warn' && ucl !== 'bad') return;
+      rows.push({
+        type: 'urine', rec: r, member: m, date: r.date, name: q.n || q.k, value: String(q.v),
+        unit: '', ref: '', note: '', flag: ucl === 'bad' ? 'ABNORMAL' : 'BORDERLINE', cl: ucl, k: q.k, sort: 1000
+      });
+    });
+  }
+  return rows;
+}
+
+function viewRecords() {
+  const all = flatLabRows();
+  const member = ui.recordsMember;
+  const q = ui.recordsSearch.trim().toLowerCase();
+  const flaggedOnly = ui.recordsFlagged;
+  const rows = all.filter(r => {
+    if (member !== 'all' && r.member.id !== member) return false;
+    if (flaggedOnly && !(r.cl === 'warn' || r.cl === 'bad')) return false;
+    if (q) {
+      const hay = [r.member.name, r.name, r.k, r.flag, r.value, r.ref, r.note, r.type === 'urine' ? 'urine' : 'lab', r.date].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const flaggedTotal = rows.filter(r => r.cl === 'warn' || r.cl === 'bad').length;
+  const shown = rows.slice(0, ui.recordsLimit);
+  const hasFilters = member !== 'all' || q !== '' || flaggedOnly;
+  const filterCard = `<section class="card filters">
+    <div class="filter-row">
+      <select class="select" data-change="records-member" aria-label="Filter by family member">
+        <option value="all"${member === 'all' ? ' selected' : ''}>All members</option>
+        ${MEMBERS.map(m => `<option value="${esc(m.id)}"${member === m.id ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}
+      </select>
+      <input class="input" id="recordsSearch" type="search" data-input="records-search" placeholder="Search test, member, flag…" value="${esc(ui.recordsSearch)}" aria-label="Search lab results" autocomplete="off">
+      <label class="check"><input type="checkbox" data-change="records-flagged"${flaggedOnly ? ' checked' : ''}> Only flagged results</label>
+      ${hasFilters ? `<button type="button" class="btn sm ghost" data-act="clear-record-filters">${Icon('reset')} Clear filters</button>` : ''}
+    </div>
+    <div class="filter-note muted small">Showing <b>${shown.length}</b> of <b>${rows.length}</b> matching results${flaggedTotal ? ` · ${flaggedTotal} flagged` : ''} · ${all.length} total results in the archive. Urine tests appear only when flagged.</div>
+  </section>`;
+  if (!rows.length) {
+    return `<div class="page-head"><div><h1>Lab records</h1><p class="sub">Every numeric lab result and flagged urine finding extracted from the reports.</p></div></div>
+      ${filterCard}
+      <div class="empty-box"><div class="eb-title">No results match these filters</div>${hasFilters ? 'Try a different search or clear the filters.' : 'No lab results are stored yet.'}${hasFilters ? `<br><button type="button" class="btn sm" data-act="clear-record-filters">Clear filters</button>` : ''}</div>`;
+  }
+  const body = shown.map(r => {
+    const cl = r.cl;
+    return `<tr class="${cl ? 'flagged ' + cl : ''}">
+      <td style="white-space:nowrap"><b>${fmtDate(r.date)}</b></td>
+      <td>${memberMini(r.member)}</td>
+      <td><b>${esc(r.name)}</b>${r.type === 'urine' ? '<div class="abs">Urine test</div>' : ''}${r.note ? `<div class="abs">Note: ${esc(r.note)}</div>` : ''}</td>
+      <td class="num"><b>${esc(r.value)}</b>${r.unit ? ` <span class="unit">${esc(r.unit)}</span>` : ''}</td>
+      <td>${esc(r.ref || '—')}</td>
+      <td>${cl ? flagPill(r.flag) : '<span class="pill neutral">—</span>'}</td>
+      <td class="row-actions"><a class="btn sm ghost" href="#/member/${esc(r.member.id)}" title="Open profile">${Icon('chevRight')}</a></td>
+    </tr>`;
+  }).join('');
+  const more = rows.length > shown.length
+    ? `<div class="more-wrap"><button type="button" class="btn" data-act="records-more">Show 20 more (${rows.length - shown.length} remaining)</button></div>`
+    : (rows.length > 20 ? `<div class="more-wrap"><span class="muted small">All ${rows.length} matching results shown</span></div>` : '');
+  return `<div class="page-head"><div><h1>Lab records</h1><p class="sub">Every numeric lab result and flagged urine finding extracted from the reports.</p></div></div>
+    ${filterCard}
+    <section class="card" style="padding:6px 10px 10px">
+      <div class="table-wrap" style="border:0;margin-top:0"><table class="data-table">
+        <thead><tr><th>Date</th><th>Member</th><th>Investigation</th><th class="num">Result</th><th>Reference</th><th>Flag</th><th></th></tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>
+      ${more}
+    </section>`;
+}
+
+/* ---------------- Reports ---------------- */
+function fmtSize(bytes) {
+  if (!bytes && bytes !== 0) return '';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+function viewReports() {
+  const reps = allReports();
+  const member = ui.reportsMember;
+  const q = ui.reportsSearch.trim().toLowerCase();
+  let list = reps.filter(r => {
+    if (member !== 'all' && r.memberId !== member) return false;
+    if (q) {
+      const m = MEMBER_BY_ID[r.memberId];
+      const hay = [r.title, r.file, r.fileName, r.date, m ? m.name : '', r.no || '', r.referrer || ''].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const chips = `<div class="chip-row">
+    <button type="button" class="chip${member === 'all' ? ' active' : ''}" data-act="reports-member" data-member="all">All <span>${reps.length}</span></button>
+    ${MEMBERS.map(m => {
+      const n = reps.filter(r => r.memberId === m.id).length;
+      return `<button type="button" class="chip${member === m.id ? ' active' : ''}" data-act="reports-member" data-member="${esc(m.id)}"><span class="dot" style="background:${m.color}"></span>${esc(m.name.split(' ')[0])} <span>${n}</span></button>`;
+    }).join('')}
+  </div>`;
+  const cards = list.map(rep => {
+    const m = MEMBER_BY_ID[rep.memberId] || { name: 'Unknown', color: '#64748b', id: '' };
+    return `<div class="card report-card" style="border-top:3px solid ${m.color}">
+      <div class="rc-top">${pdfBadge()}<span class="pill neutral">${rep.custom ? 'UPLOADED' : 'ORIGINAL'}</span></div>
+      <div class="rc-title">${esc(rep.title || 'Report')}</div>
+      <div class="rc-meta">${memberMini(m)} · ${fmtDate(rep.date)}</div>
+      ${rep.referrer ? `<div class="rc-meta">Referred by <b>${esc(rep.referrer)}</b></div>` : ''}
+      <div class="rc-sub muted">${esc(rep.custom ? rep.fileName : rep.file || '')}${rep.custom && rep.size ? ' · ' + fmtSize(rep.size) : ''}</div>
+      <div class="rc-actions">
+        <button type="button" class="btn sm primary" data-act="view-report" data-id="${esc(rep.id)}">${Icon('external')} View</button>
+        ${rep.custom ? '' : `<a class="btn sm" href="#/member/${esc(m.id)}">${Icon('heart')} Profile</a>`}
+        ${rep.custom ? `<button type="button" class="btn sm danger" data-act="delete-custom-report" data-id="${esc(rep.id)}">${Icon('trash')} Remove</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="page-head">
+      <div><h1>Reports</h1><p class="sub">${reps.length} original lab reports bundled with the app${state.customReports.length ? ` + ${state.customReports.length} uploaded` : ''}. Each opens as a PDF from the local reports folder.</p></div>
+      <button type="button" class="btn primary" data-act="open-upload">${Icon('upload')} Upload report</button>
+    </div>
+    <div class="filter-row" style="margin-bottom:6px">
+      <input class="input" id="reportsSearch" type="search" data-input="reports-search" placeholder="Search by title, date, file name or referring doctor…" value="${esc(ui.reportsSearch)}" aria-label="Search reports" autocomplete="off" style="max-width:420px">
+    </div>
+    ${chips}
+    ${list.length ? `<div class="report-grid">${cards}</div>` : `<div class="empty-box"><div class="eb-title">No reports match</div>Try another search or member filter.<br><button type="button" class="btn sm" data-act="clear-report-filters">Clear filters</button></div>`}`;
+}
+
+/* ---------------- Data & backup ---------------- */
+function viewData() {
+  const all = allRecords();
+  const reps = allReports();
+  const totalLabs = all.reduce((n, r) => n + (r.labs || []).length + (r.quals || []).length, 0);
+  const visits = all.filter(hasLabs).length;
+  const measured = all.filter(hasVitals).length;
+  const custom = all.filter(r => r.src === 'custom').length;
+  const editedProfiles = Object.keys(state.profiles).length;
+  let usedFallback = false;
+  try { usedFallback = Object.keys(fallbackFiles()).length > 0; } catch (e) {}
+  return `<div class="page-head"><div><h1>Data &amp; backup</h1><p class="sub">Everything lives in this browser. Export a backup before clearing site data or switching device.</p></div></div>
+  <div class="stat-grid">
+    <div class="card stat"><span class="stat-k">Reports</span><span class="stat-v">${reps.length}</span><span class="stat-s">${reps.length - state.customReports.length} bundled${state.customReports.length ? ` · ${state.customReports.length} uploaded` : ''}</span></div>
+    <div class="card stat"><span class="stat-k">Lab visits</span><span class="stat-v">${visits}</span><span class="stat-s">${totalLabs} results stored</span></div>
+    <div class="card stat"><span class="stat-k">Home measurements</span><span class="stat-v">${measured}</span><span class="stat-s">${custom} custom visit record${custom === 1 ? '' : 's'}</span></div>
+    <div class="card stat"><span class="stat-k">Edited profiles</span><span class="stat-v">${editedProfiles}</span><span class="stat-s">of ${MEMBERS.length} family members</span></div>
+  </div>
+
+  <div class="grid-2" style="margin-top:0">
+    <section class="card">
+      <div class="card-head"><div><h3>Backup &amp; restore</h3><p class="muted small">A JSON backup contains your measurements, notes, profile edits, uploaded-report listings and settings — not the PDF files themselves.</p></div></div>
+      <div class="btn-row">
+        <button type="button" class="btn primary" data-act="export-backup">${Icon('download')} Export backup</button>
+        <label class="btn">${Icon('upload')} Import backup<input type="file" accept="application/json,.json" data-change="import-backup" hidden></label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" data-act="restore-bundled">${Icon('reset')} Restore bundled lab data</button>
+        <button type="button" class="btn danger" data-act="erase-all">${Icon('trash')} Erase all local data</button>
+      </div>
+      <div class="kv-list" style="margin-top:14px">
+        <div class="kv"><span>App data version</span><b>v${esc(STATE_VERSION_LABEL())}</b></div>
+        <div class="kv"><span>Bundled extract generated</span><b>${esc(fmtDateTime(DATA.generatedAt))}</b></div>
+        <div class="kv"><span>Source</span><b>${esc(DATA.source || 'Lab reports')}</b></div>
+        <div class="kv"><span>Uploaded-file storage</span><b>${state.customReports.length ? (usedFallback ? 'Browser localStorage fallback' : 'IndexedDB') : 'Not used yet'}</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h3>Privacy &amp; how it works</h3><p class="muted small">No accounts, no servers, no internet connection needed.</p></div></div>
+      <div class="kv-list">
+        <div class="kv"><span>App</span><b>Offline single-page app in this folder</b></div>
+        <div class="kv"><span>Lab data</span><b>Extracted once from the PDFs into data.js</b></div>
+        <div class="kv"><span>Your edits</span><b>Saved in this browser (localStorage)</b></div>
+        <div class="kv"><span>Uploaded PDFs</span><b>Saved in this browser (IndexedDB / fallback)</b></div>
+        <div class="kv"><span>Bundled PDFs</span><b>Read from the reports/ folder next to index.html</b></div>
+      </div>
+      <div class="form-note" style="margin-top:12px">Clearing this browser's site data, using private mode, or opening the folder on another device or browser starts empty. Keep JSON backups, and keep the reports/ folder beside index.html so the original PDF links keep working.</div>
+    </section>
+  </div>
+
+  <section class="card section-gap">
+    <div class="card-head"><div><h3>Reading the results responsibly</h3><p class="muted small">This is a personal organiser, not a medical device.</p></div></div>
+    <ul style="margin:0;padding-left:20px;line-height:1.75;font-size:13.5px">
+      <li><b>Values were transcribed automatically from the PDFs.</b> Compare anything important with the original report — use the source links in each visit.</li>
+      <li><b>Flags are the ones printed on the reports.</b> Reference ranges differ between laboratories, ages and sexes. “NEAR OPTIMAL”, “EQUIVOCAL” and “BORDERLINE” values are highlighted as worth asking about, not as diagnoses.</li>
+      <li><b>Urine findings are interpreted by simple rules</b> (e.g. protein NIL is normal, any organisms or positive protein is flagged). Always go by the comment printed on the original report and your doctor's reading.</li>
+      <li><b>BMI:</b> calculated from weight ÷ height². Adult categories are shown only for father, mother and grandmother; children's BMI is left unclassified because healthy ranges change with age.</li>
+      <li><b>Nothing here replaces a doctor.</b> Out-of-range results, symptoms or medication decisions belong with your physician or the lab that ran the test.</li>
+    </ul>
+  </section>`;
+}
+function STATE_VERSION_LABEL() { return '3'; }
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return `${fmtDate(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/* ===== 06-main.js ===== */
+'use strict';
+
+/* ---------------- router ---------------- */
+const NAV_FOR = { dashboard: 'dashboard', members: 'members', member: 'members', records: 'records', reports: 'reports', data: 'data' };
+function parseRoute() {
+  const raw = String(location.hash || '').replace(/^#\/?/, '');
+  const parts = raw.split('/').filter(Boolean);
+  return { view: parts[0] || 'dashboard', param: parts[1] ? decodeURIComponent(parts[1]) : null };
+}
+function render(opts) {
+  opts = opts || {};
+  const keep = opts.keepScroll ? window.scrollY : 0;
+  hideChartTips();
+  const { view, param } = parseRoute();
+  let html = '', title = '';
+  if (view === 'dashboard') { html = viewDashboard(); title = 'Dashboard'; }
+  else if (view === 'members') { html = viewMembers(); title = 'Family members'; }
+  else if (view === 'member') {
+    if (param && MEMBER_BY_ID[param]) { html = viewMember(param); title = MEMBER_BY_ID[param].name; }
+  }
+  else if (view === 'records') { html = viewRecords(); title = 'Lab records'; }
+  else if (view === 'reports') { html = viewReports(); title = 'Reports'; }
+  else if (view === 'data') { html = viewData(); title = 'Data & backup'; }
+  if (!html) {
+    if (location.hash !== '#/dashboard') { location.hash = '#/dashboard'; return; }
+    html = viewDashboard(); title = 'Dashboard';
+  }
+  document.getElementById('view').innerHTML = html;
+  document.getElementById('topTitle').textContent = title;
+  document.title = `${title} · Family Health`;
+  $$('#nav a').forEach(a => {
+    const on = a.getAttribute('data-nav') === NAV_FOR[view];
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (opts.keepScroll) window.scrollTo(0, keep); else window.scrollTo(0, 0);
+  if (opts.focus) {
+    const el = document.getElementById(opts.focus);
+    if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+  }
+}
+
+/* ---------------- actions ---------------- */
+function toggleSeries(id) {
+  const h = Array.isArray(state.settings.hiddenSeries) ? state.settings.hiddenSeries : [];
+  const i = h.indexOf(id);
+  if (i >= 0) h.splice(i, 1); else h.push(id);
+  state.settings.hiddenSeries = h;
+  saveState();
+  render({ keepScroll: true });
+}
+function askDeleteRecord(id) {
+  const rec = findRecordById(id);
+  if (!rec) return;
+  const m = MEMBER_BY_ID[rec.memberId];
+  const labVisit = hasLabs(rec);
+  const nLabs = (rec.labs || []).length, nQ = (rec.quals || []).length;
+  confirmModal({
+    title: labVisit ? 'Delete this lab visit?' : 'Delete this measurement?',
+    bodyHtml: labVisit
+      ? `This removes the ${esc(fmtDate(rec.date))} visit for ${esc(m.name)} — ${nLabs} lab result${nLabs === 1 ? '' : 's'}${nQ ? ` and ${nQ} urine test${nQ === 1 ? '' : 's'}` : ''}${hasVitals(rec) ? ', plus its vitals and notes' : ''}${rec.reason ? ', plus its visit reason' : ''}. The original bundled data can be brought back later with “Restore bundled lab data”.`
+      : `This removes the ${esc(fmtDate(rec.date))} measurements for ${esc(m.name)}.`,
+    okText: 'Delete', danger: true,
+    onOk: () => {
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      toast(labVisit ? 'Visit deleted' : 'Measurement deleted');
+      render({ keepScroll: true });
+    }
+  });
+}
+function askDeleteCustomReport(id) {
+  const rep = state.customReports.find(r => r.id === id);
+  if (!rep) return;
+  confirmModal({
+    title: 'Remove uploaded report?',
+    bodyHtml: `“${esc(rep.title)}” (${esc(rep.fileName || 'file')}) will be removed from this browser.`,
+    okText: 'Remove', danger: true,
+    onOk: async () => {
+      await fileDel(rep.fileKey);
+      state.customReports = state.customReports.filter(r => r.id !== id);
+      saveState();
+      toast('Uploaded report removed');
+      render({ keepScroll: true });
+    }
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const actEl = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!actEl) return;
+  const act = actEl.getAttribute('data-act');
+  const id = actEl.getAttribute('data-id') || '';
+  const member = actEl.getAttribute('data-member') || '';
+  switch (act) {
+    case 'modal-backdrop':
+      if (e.target === actEl) closeModal();
+      break;
+    case 'close-modal': closeModal(); break;
+    case 'confirm-ok': {
+      const cb = confirmCb;
+      closeModal();
+      if (cb) cb();
+      break;
+    }
+    case 'open-upload': openUploadModal(); break;
+    case 'add-measurement': openMeasurementModal(member || null, null); break;
+    case 'edit-measurement': if (id) openMeasurementModal(null, id); break;
+    case 'edit-profile': if (MEMBER_BY_ID[member]) openProfileModal(member); break;
+    case 'delete-record': askDeleteRecord(id); break;
+    case 'view-report': {
+      const rep = allReports().find(r => r.id === id);
+      if (rep) openReport(rep); else toast('Report not found');
+      break;
+    }
+    case 'delete-custom-report': askDeleteCustomReport(id); break;
+    case 'toggle-series': toggleSeries(id); break;
+    case 'vital-tab':
+      ui.vitalTab[member] = actEl.getAttribute('data-tab');
+      render({ keepScroll: true });
+      break;
+    case 'health-panel':
+      if (member) ui.healthPanel[member] = actEl.getAttribute('data-panel');
+      render({ keepScroll: true });
+      break;
+    case 'health-metric':
+      if (member) {
+        const pid = actEl.getAttribute('data-panel');
+        if (!ui.healthMetric[member]) ui.healthMetric[member] = {};
+        ui.healthMetric[member][pid] = actEl.getAttribute('data-metric');
+      }
+      render({ keepScroll: true });
+      break;
+    case 'show-flagged':
+      ui.recordsFlagged = true;
+      ui.recordsMember = 'all';
+      ui.recordsSearch = '';
+      ui.recordsLimit = 20;
+      if (parseRoute().view === 'records') render();
+      break;
+    case 'clear-record-filters':
+      ui.recordsMember = 'all'; ui.recordsSearch = ''; ui.recordsFlagged = false; ui.recordsLimit = 20;
+      render();
+      break;
+    case 'records-more': ui.recordsLimit += 20; render({ keepScroll: true }); break;
+    case 'reports-member': ui.reportsMember = member || 'all'; render({ keepScroll: true }); break;
+    case 'clear-report-filters': ui.reportsMember = 'all'; ui.reportsSearch = ''; render(); break;
+    case 'export-backup': exportBackup(); break;
+    case 'restore-bundled': restoreBundledRecords(); break;
+    case 'erase-all': eraseAllData(); break;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (!t || !t.matches) return;
+  if (t.matches('[data-change="family-metric"]')) {
+    ui.familyMetric = t.value;
+    render({ keepScroll: true });
+  } else if (t.matches('[data-change="meas-member"]')) {
+    // Refresh profile-derived fields so switching member never copies another person's allergies/sicknesses.
+    const prof = effProfile(t.value);
+    const form = t.closest('form');
+    if (form) {
+      if (form.elements.allergies) form.elements.allergies.value = (prof.allergies || []).join(', ');
+      if (form.elements.conditions) form.elements.conditions.value = (prof.conditions || []).join(', ');
+      if (form.elements.medications) form.elements.medications.value = (prof.medications || []).join(', ');
+      if (form.elements.heightCm) form.elements.heightCm.placeholder = prof.heightCm ? 'Profile: ' + prof.heightCm + ' cm' : 'e.g. 170';
+    }
+  } else if (t.matches('[data-change="records-member"]')) {
+    ui.recordsMember = t.value; ui.recordsLimit = 20;
+    render({ focus: 'recordsSearch', keepScroll: true });
+  } else if (t.matches('[data-change="records-flagged"]')) {
+    ui.recordsFlagged = t.checked; ui.recordsLimit = 20;
+    render({ keepScroll: true });
+  } else if (t.matches('[data-change="import-backup"]')) {
+    const f = t.files && t.files[0];
+    t.value = '';
+    if (f) importBackupFile(f);
+  }
+});
+
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t || !t.matches) return;
+  if (t.matches('[data-input="records-search"]')) {
+    ui.recordsSearch = t.value; ui.recordsLimit = 20;
+    render({ focus: 'recordsSearch', keepScroll: true });
+  } else if (t.matches('[data-input="reports-search"]')) {
+    ui.reportsSearch = t.value;
+    render({ focus: 'reportsSearch', keepScroll: true });
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest ? e.target.closest('form[data-form]') : null;
+  if (!form) return;
+  e.preventDefault();
+  const kind = form.getAttribute('data-form');
+  if (kind === 'profile') saveProfileForm(form);
+  else if (kind === 'measurement') saveMeasurementForm(form);
+  else if (kind === 'upload') saveUploadForm(form);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('modalRoot').innerHTML) closeModal();
+});
+
+/* ---------------- chart tooltip delegation ---------------- */
+document.addEventListener('pointermove', onChartPointer);
+document.addEventListener('pointerdown', onChartPointer);
+document.addEventListener('pointerleave', onChartPointer);
+
+/* ---------------- boot ---------------- */
+function init() {
+  $$('[data-ic]').forEach(el => { el.innerHTML = Icon(el.getAttribute('data-ic')); });
+  window.addEventListener('hashchange', () => render());
+  // hide stale tips when scrolling away
+  window.addEventListener('scroll', () => { hideChartTips(); }, { passive: true });
+  render();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+</script>
+</body>
+</html>
